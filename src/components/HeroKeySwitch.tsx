@@ -102,24 +102,24 @@ function createEscLegendTexture(): THREE.CanvasTexture {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
 
-  // Position in lower-left corner of the top concave dish (matches uploaded reference)
-  const x = 148;
-  const y = 800;
-  ctx.font = '400 212px "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif';
+  // Position cleanly inside the front-left concave top dish with safe edge clearance
+  const x = 132;
+  const y = 730;
+  ctx.font = '400 248px "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif';
   ctx.fillText('esc', x, y);
 
-  // Tiny crisp ® badge aligned slightly above baseline right next to `c`
+  // Crisp ® mark right next to `c` (bold enough to remain sharp at hero scale)
   const escWidth = ctx.measureText('esc').width;
-  const regX = x + escWidth + 34;
-  const regY = y - 24;
-  const regR = 26;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
-  ctx.lineWidth = 4.5;
+  const regX = x + escWidth + 52;
+  const regY = y - 34;
+  const regR = 38;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.98)';
+  ctx.lineWidth = 9.5;
   ctx.beginPath();
   ctx.arc(regX, regY, regR, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.font = '500 32px "Inter", "Helvetica Neue", Arial, sans-serif';
+  ctx.font = '700 44px "Inter", "Helvetica Neue", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('R', regX, regY + 1);
@@ -365,7 +365,7 @@ function createLegendSurfaceGeometry(): THREE.BufferGeometry {
     const x = pos.getX(i);
     // PlaneGeometry starts in XY (+Y up = -Z back when rotated onto top dish)
     const lz = -pos.getY(i);
-    pos.setXYZ(i, x, keycapTopY(x, lz) + 0.014, lz + KEYCAP_TOP_Z_SHIFT);
+    pos.setXYZ(i, x, keycapTopY(x, lz) + 0.032, lz + KEYCAP_TOP_Z_SHIFT);
   }
   geo.computeVertexNormals();
   return geo;
@@ -430,12 +430,13 @@ function createGlassEscKeycapGroup(legendTex: THREE.CanvasTexture): THREE.Group 
       varying float vLocalY;
       void main() {
         float ndotv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
-        float fresnel = pow(1.0 - ndotv, 2.75);
-        float tightRim = pow(1.0 - ndotv, 6.2);
-        // Subtle crimson glow bouncing into the bottom crystal rim from the red switch below
-        float botMix = smoothstep(0.28, 0.0, vLocalY) * 0.42;
-        vec3 col = mix(uRimColor, uRedTint, botMix) * (fresnel * 0.58 + tightRim * 0.92);
-        float alpha = clamp(fresnel * 0.62 + tightRim * 0.78, 0.0, 0.95);
+        float fresnel = pow(1.0 - ndotv, 2.35);
+        float softEdge = pow(1.0 - ndotv, 4.4);
+        // Taper the very bottom lip gently so it reads like thick molded smoked glass, not a wireframe line
+        float bottomSoft = smoothstep(0.0, 0.14, vLocalY);
+        float botMix = smoothstep(0.32, 0.04, vLocalY) * 0.42;
+        vec3 col = mix(uRimColor, uRedTint, botMix) * (fresnel * 0.56 + softEdge * 0.68);
+        float alpha = clamp((fresnel * 0.54 + softEdge * 0.58) * (0.32 + 0.68 * bottomSoft), 0.0, 0.92);
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -445,7 +446,7 @@ function createGlassEscKeycapGroup(legendTex: THREE.CanvasTexture): THREE.Group 
   rimMesh.renderOrder = 5;
   group.add(rimMesh);
 
-  // 3. Inset thick-glass inner refraction wall
+  // 3. Inset thick-glass inner refraction wall (stays cleanly inside top dish)
   const innerGlassMat = new THREE.MeshPhysicalMaterial({
     color: 0x050404,
     transparent: true,
@@ -456,8 +457,8 @@ function createGlassEscKeycapGroup(legendTex: THREE.CanvasTexture): THREE.Group 
     depthWrite: false,
   });
   const innerWall = new THREE.Mesh(outerGeo, innerGlassMat);
-  innerWall.scale.set(0.89, 0.88, 0.89);
-  innerWall.position.y = 0.04;
+  innerWall.scale.set(0.86, 0.82, 0.86);
+  innerWall.position.y = 0.02;
   innerWall.renderOrder = 3;
   group.add(innerWall);
 
@@ -474,15 +475,18 @@ function createGlassEscKeycapGroup(legendTex: THREE.CanvasTexture): THREE.Group 
   socket.renderOrder = 3;
   group.add(socket);
 
-  // 5. Crisp curved white `esc®` legend hugging the concave top dish
+  // 5. Crisp curved white `esc®` legend hugging the concave top dish cleanly above glass surface
   const legendMat = new THREE.MeshBasicMaterial({
     map: legendTex,
     transparent: true,
     depthWrite: false,
+    depthTest: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
     toneMapped: false,
   });
   const legendMesh = new THREE.Mesh(createLegendSurfaceGeometry(), legendMat);
-  legendMesh.renderOrder = 6;
+  legendMesh.renderOrder = 10;
   group.add(legendMesh);
 
   return group;
@@ -813,7 +817,8 @@ export function HeroKeySwitch({
     scene.environmentIntensity = 0.9;
 
     const camera = new THREE.PerspectiveCamera(29, width / height, 0.1, 45);
-    const computeCameraZ = (aspect: number) => 11.4 / Math.max(0.68, Math.min(1, aspect * 1.08));
+    // Distance calibrated for constant full-scale exploded height so nothing ever shrinks or clips
+    const computeCameraZ = (aspect: number) => 9.5 / Math.max(0.66, Math.min(1, aspect * 1.06));
     camera.position.set(0, 0.04, computeCameraZ(width / height));
     camera.lookAt(0, 0.0, 0);
 
@@ -935,39 +940,45 @@ export function HeroKeySwitch({
     shadowPlane.position.set(0, -1.85, 0);
     scene.add(shadowPlane);
 
+    // Position glass cap with constant scale so exposing the key never shrinks or zooms it
+    const FIXED_SCALE = 1.0;
     const BASE_KEYCAP_Y = 0.08;
     const BASE_STEM_Y = -0.06;
     const BASE_UPPER_Y = -0.08;
     const BASE_SPRING_Y = -0.44;
     const BASE_LOWER_Y = -0.08;
 
+    root.scale.setScalar(FIXED_SCALE);
+
     const applyExplode = (rawT: number) => {
-      const capT = staggerProgress(rawT, 0.0, 0.72);
-      const stemT = staggerProgress(rawT, 0.12, 0.84);
-      const upperT = staggerProgress(rawT, 0.22, 0.92);
+      const capT = staggerProgress(rawT, 0.0, 0.78);
+      const stemT = staggerProgress(rawT, 0.14, 0.88);
+      const upperT = staggerProgress(rawT, 0.24, 0.94);
       const springT = staggerProgress(rawT, 0.18, 0.96);
       const lowerT = staggerProgress(rawT, 0.28, 1.0);
       const globalEase = easeInOutCubic(rawT);
 
-      keycapGroup.position.y = BASE_KEYCAP_Y + capT * 1.42;
-      stemGroup.position.y = BASE_STEM_Y + stemT * 0.8;
-      upperHousingGroup.position.y = BASE_UPPER_Y + upperT * 0.38;
-      springGroup.position.y = BASE_SPRING_Y + springT * 0.04;
-      springGroup.scale.y = 1 + springT * 0.36;
-      lowerHousingGroup.position.y = BASE_LOWER_Y - lowerT * 0.36;
+      keycapGroup.position.y = BASE_KEYCAP_Y + capT * 1.18;
+      // Gently pitch the lifted keycap slightly forward while exploded so `esc®` reads unmistakably
+      keycapGroup.rotation.x = capT * 0.22;
+      stemGroup.position.y = BASE_STEM_Y + stemT * 0.68;
+      upperHousingGroup.position.y = BASE_UPPER_Y + upperT * 0.3;
+      springGroup.position.y = BASE_SPRING_Y + springT * 0.02;
+      springGroup.scale.y = 1 + springT * 0.32;
+      lowerHousingGroup.position.y = BASE_LOWER_Y - lowerT * 0.32;
 
       springGroup.visible = rawT > 0.04;
 
-      root.scale.setScalar(1.28 - globalEase * 0.38);
-      root.position.y = 0.18 - globalEase * 0.52;
-      shadowPlane.scale.setScalar(1 + globalEase * 0.22);
-      shadowPlane.position.y = -1.62 - globalEase * 0.34;
-      (shadowPlane.material as THREE.MeshBasicMaterial).opacity = 0.86 - globalEase * 0.32;
+      // Constant scale (no shrinking!) — only recenter vertically so crown & gold pins keep even margins
+      root.position.y = 0.08 - globalEase * 0.32;
+      shadowPlane.scale.setScalar(1 + globalEase * 0.14);
+      shadowPlane.position.y = -1.52 - globalEase * 0.3;
+      (shadowPlane.material as THREE.MeshBasicMaterial).opacity = 0.86 - globalEase * 0.3;
     };
 
     applyExplode(0);
-    // Start slightly angled so the `esc®` top legend and sleek silver glass rim read clearly immediately
-    root.rotation.set(0.36, -0.52, 0.0);
+    // Angled slightly higher so the viewer looks cleanly into the glossy black `esc®` top dish
+    root.rotation.set(0.52, -0.54, 0.0);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -1002,11 +1013,12 @@ export function HeroKeySwitch({
       lastTime = now;
       const elapsed = (now - startTime) / 1000;
 
+      // Balanced smooth reveal & graceful reassembly (~1.9s silky glide)
       const target = stateRef.current.isOpen ? 1 : 0;
       if (stateRef.current.reducedMotion) {
         stateRef.current.explode = target;
       } else {
-        const rate = target > stateRef.current.explode ? 2.1 : 1.85;
+        const rate = target > stateRef.current.explode ? 1.75 : 1.6;
         stateRef.current.explode +=
           (target - stateRef.current.explode) * (1 - Math.exp(-rate * dt));
       }
@@ -1018,9 +1030,10 @@ export function HeroKeySwitch({
       const idleYaw = stateRef.current.reducedMotion ? 0 : Math.sin(elapsed * 0.55) * 0.06;
       const idlePitch = stateRef.current.reducedMotion ? 0 : Math.cos(elapsed * 0.42) * 0.02;
 
-      const pitchSpan = THREE.MathUtils.lerp(0.6, 0.42, stateRef.current.explode);
-      const targetRotX = 0.36 + stateRef.current.explode * 0.02 + py * pitchSpan + idlePitch;
-      const targetRotY = -0.52 + px * 1.48 + idleYaw;
+      // Subtle upright angle so glass cap walls & crisp `esc®` top legend both shine clearly
+      const pitchSpan = THREE.MathUtils.lerp(0.56, 0.38, stateRef.current.explode);
+      const targetRotX = 0.54 - stateRef.current.explode * 0.04 + py * pitchSpan + idlePitch;
+      const targetRotY = -0.54 + px * 1.48 + idleYaw;
       const targetRotZ = -px * 0.12;
 
       const rotLerp = 1 - Math.exp(-9.5 * dt);
