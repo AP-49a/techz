@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core RCCTechz palette tokens */
+  --color-obsidian: #050505;
+  --color-surface: #141414;
+  --color-surface-elevated: #1b1b1b;
+  --color-scarlet: #FF2020;
+  --color-crimson: #8B0000;
+  --color-muted: #BDBDBD;
+  --color-divider: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --font-display: "Inter Tight", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  --header-height: 84px;
+  --scroll-offset: calc(var(--header-height) + 24px);
+  color-scheme: dark;
+}
+
+html {
+  background-color: #050505;
+  color: #ffffff;
+  font-family: var(--font-body);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #050505;
+  color: #ffffff;
+  overflow-x: clip;
+}
+
+/* Ensure anchored sections clear the sticky header */
+section[id],
+[data-domain-anchor] {
+  scroll-margin-top: var(--scroll-offset);
+}
+
+/* Display typography utility matching the agency reference */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.display-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+}
+
+/* Glass surface reserved exclusively for navigation pill and hero featured tile */
+.glass-nav {
+  background: rgba(14, 14, 14, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+}
+
+.glass-feature {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(20, 8, 8, 0.56) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Subtle section reveal animation — content remains visible when reduced motion is preferred */
+.reveal-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Accessible visible focus rings */
+:focus-visible {
+  outline: 2px solid #FF2020;
+  outline-offset: 3px;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 16px;
+  z-index: 100;
+  background: #FF2020;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Subtle animations for domain previews */
+@keyframes sortBarPulse {
+  0%, 100% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scaleY(0.45);
+    opacity: 0.55;
+  }
+}
+
+@keyframes nodePulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes signalFlow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes barSweep {
+  0%, 100% {
+    transform: translateX(-8%);
+  }
+  50% {
+    transform: translateX(8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sort-bar,
+  .anim-node-pulse,
+  .anim-signal-flow,
+  .anim-bar-sweep {
+    animation: none !important;
+  }
+}
