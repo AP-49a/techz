@@ -45,144 +45,135 @@ export function Team() {
       id="team"
       ref={ref}
       aria-labelledby="team-heading"
-      className="relative border-t border-white/10 py-16 sm:py-20 lg:py-28"
+      className="relative border-t border-[#F7F3F0]/10 py-16 sm:py-20 lg:py-28"
     >
       <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
-        <div
-          className={`grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end reveal-item ${
-            revealed ? 'reveal-visible' : 'reveal-pending'
-          }`}
-        >
-          <div className="lg:col-span-3">
-            <SectionLabel>Team</SectionLabel>
-          </div>
-          <div className="lg:col-span-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2
-              id="team-heading"
-              className="display-heading text-[clamp(2.2rem,5.2vw,4.5rem)] text-white"
-            >
-              <span>PEOPLE BEHIND</span>{' '}
-              <span className="italic text-[#FF2020]">THE CLUB</span>
-            </h2>
+        <div className={`reveal-item ${revealed ? 'reveal-visible' : 'reveal-pending'}`}>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-3">
+              <SectionLabel>Team</SectionLabel>
+            </div>
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:col-span-9">
+              <h2 id="team-heading" className="type-section text-white">
+                <span>PEOPLE BEHIND</span>{' '}
+                <span className="italic text-[#FF2020]">THE CLUB</span>
+              </h2>
 
-            {/* Academic-year selector renders ONLY when multiple years exist */}
-            {years.length > 1 && (
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Select academic year">
-                {years.map((year) => {
-                  const active = year === selectedYear;
-                  return (
-                    <button
-                      key={year}
-                      type="button"
-                      onClick={() => setSelectedYear(year)}
-                      aria-pressed={active}
-                      className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-white text-[#050505]'
-                          : 'border border-white/15 bg-[#141414] text-white/80 hover:border-white/40 hover:text-white'
-                      }`}
-                    >
-                      {year}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {TEAM_MEMBERS.length === 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-14">
-            {GROUP_ORDER.map((group) => (
-              <div
-                key={group}
-                className="rounded-[24px] border border-white/10 bg-[#141414] p-6 sm:p-7"
-              >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF2020]">
-                  {GROUP_META[group].label}
-                </span>
-                <p className="mt-3 text-sm leading-relaxed text-[#BDBDBD]">
-                  {GROUP_META[group].description}
-                </p>
-                <p className="mt-5 border-t border-white/10 pt-4 font-mono text-[11px] text-white/55">
-                  Approved roster pending publication
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-10 space-y-12 lg:mt-14">
-            {grouped
-              .filter((section) => section.members.length > 0)
-              .map(({ group, meta, members }) => (
-                <div key={group} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  <div className="lg:col-span-3">
-                    <h3 className="font-display text-xl font-medium text-white">{meta.label}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#BDBDBD]">
-                      {meta.description}
-                    </p>
-                  </div>
-
-                  <div className="divide-y divide-white/10 border-y border-white/10 lg:col-span-9">
-                    {members.map((member: TeamMember) => (
-                      <div
-                        key={member.id}
-                        className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between"
+              {/* Academic-year selector renders ONLY when multiple years exist */}
+              {years.length > 1 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Select academic year">
+                  {years.map((year) => {
+                    const active = year === selectedYear;
+                    return (
+                      <button
+                        key={year}
+                        type="button"
+                        onClick={() => setSelectedYear(year)}
+                        aria-pressed={active}
+                        className={`num-code type-label min-h-[44px] rounded-full px-4 font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#050505]'
+                            : 'border border-[#F7F3F0]/16 bg-[#141212] text-[#ECE6E3] hover:border-[#F7F3F0]/40 hover:text-white'
+                        }`}
                       >
-                        <div className="flex items-center gap-4">
-                          {member.portraitSrc && (
-                            <img
-                              src={member.portraitSrc}
-                              alt={`${member.name}, ${member.role}`}
-                              width={52}
-                              height={52}
-                              loading="lazy"
-                              className="h-13 w-13 rounded-full border border-white/15 object-cover"
-                            />
-                          )}
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-display text-lg font-medium text-white">
-                                {member.name}
-                              </span>
-                              {import.meta.env.DEV && member.isSample && (
-                                <span className="rounded-full border border-dashed border-[#FF2020]/70 px-2 py-0.5 font-mono text-[10px] text-[#FF2020]">
-                                  DEV SAMPLE
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#BDBDBD]">
-                              <span>{member.role}</span>
-                              {member.domainId && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-white/80">
-                                    {DOMAIN_BY_ID[member.domainId].shortName}
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
+                        {year}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
 
-                        {member.profileUrl && (
-                          <a
-                            href={member.profileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full border border-white/15 px-4 text-xs font-medium text-white transition-colors hover:border-white hover:bg-white hover:text-[#050505] sm:self-center"
-                          >
-                            <span>{member.profileLabel ?? 'Profile'}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+          {TEAM_MEMBERS.length === 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-14">
+              {GROUP_ORDER.map((group) => (
+                <div
+                  key={group}
+                  className="min-w-0 rounded-[24px] border border-[#F7F3F0]/10 bg-[#141212] p-6 sm:p-7"
+                >
+                  <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                    {GROUP_META[group].label}
+                  </span>
+                  <p className="type-body mt-3 text-[#BDB8B5]">{GROUP_META[group].description}</p>
+                  <p className="font-mono num-code type-label mt-5 border-t border-[#F7F3F0]/10 pt-4 text-[#9A9390]">
+                    Status · Roster pending approval
+                  </p>
                 </div>
               ))}
-          </div>
-        )}
+            </div>
+          ) : (
+            <div className="mt-10 space-y-12 lg:mt-14">
+              {grouped
+                .filter((section) => section.members.length > 0)
+                .map(({ group, meta, members }) => (
+                  <div key={group} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    <div className="lg:col-span-3">
+                      <h3 className="type-heading font-medium text-white">{meta.label}</h3>
+                      <p className="type-label mt-1.5 text-[#BDB8B5]">{meta.description}</p>
+                    </div>
+
+                    <div className="min-w-0 divide-y divide-[#F7F3F0]/10 border-y border-[#F7F3F0]/10 lg:col-span-9">
+                      {members.map((member: TeamMember) => (
+                        <div
+                          key={member.id}
+                          className="flex min-w-0 flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="flex min-w-0 items-center gap-4">
+                            {member.portraitSrc && (
+                              <img
+                                src={member.portraitSrc}
+                                alt={`${member.name}, ${member.role}`}
+                                width={52}
+                                height={52}
+                                loading="lazy"
+                                className="h-13 w-13 shrink-0 rounded-full border border-[#F7F3F0]/16 object-cover"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="type-heading font-medium text-white">
+                                  {member.name}
+                                </span>
+                                {import.meta.env.DEV && member.isSample && (
+                                  <span className="font-mono num-code type-label rounded-full border border-dashed border-[#FF6247] px-2 py-0.5 text-[#FF6247] whitespace-nowrap">
+                                    DEV SAMPLE
+                                  </span>
+                                )}
+                              </div>
+                              <div className="type-label mt-0.5 flex flex-wrap items-center gap-2 text-[#BDB8B5]">
+                                <span>{member.role}</span>
+                                {member.domainId && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="text-[#ECE6E3]">
+                                      {DOMAIN_BY_ID[member.domainId].shortName}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {member.profileUrl && (
+                            <a
+                              href={member.profileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="type-label inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start rounded-full border border-[#F7F3F0]/16 px-4 font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505] sm:self-center"
+                            >
+                              <span>{member.profileLabel ?? 'Profile'}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

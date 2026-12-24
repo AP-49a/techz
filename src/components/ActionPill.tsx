@@ -11,7 +11,6 @@ interface ActionPillProps {
   external?: boolean;
   ariaLabel?: string;
   type?: 'button' | 'submit';
-  size?: 'sm' | 'md';
 }
 
 export function ActionPill({
@@ -24,21 +23,19 @@ export function ActionPill({
   external = false,
   ariaLabel,
   type = 'button',
-  size = 'md',
 }: ActionPillProps) {
   const Icon = icon === 'up-right' ? ArrowUpRight : ArrowRight;
 
   const baseClasses =
-    'group inline-flex min-h-[44px] items-center justify-between gap-3 rounded-full font-medium tracking-[0.02em] whitespace-nowrap transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FF2020] cursor-pointer';
-
-  const sizeClasses = size === 'sm' ? 'pl-4 pr-1.5 py-1.5 text-[13px]' : 'pl-5 pr-1.5 py-1.5 text-xs uppercase';
+    'group inline-flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full pl-5 pr-1.5 py-1.5 type-label font-semibold uppercase tracking-[0.06em] whitespace-nowrap transition-[background-color,border-color,transform] duration-200 cursor-pointer';
 
   const variantClasses = {
-    white: 'bg-white text-[#050505] hover:bg-neutral-100 shadow-[0_8px_24px_rgba(0,0,0,0.32)]',
+    white:
+      'bg-white text-[#050505] hover:bg-[#ECE6E3] shadow-[0_10px_28px_rgba(22,12,10,0.28)]',
     scarlet:
-      'bg-[#FF2020] text-white hover:bg-[#ff3636] shadow-[0_10px_28px_rgba(255,32,32,0.32)]',
+      'on-scarlet bg-[#FF2020] text-white hover:bg-[#ff3636] shadow-[0_12px_30px_rgba(120,6,6,0.48)]',
     outline:
-      'border border-white/25 bg-[#0e0e0e]/80 text-white hover:border-white/55 hover:bg-[#1a1a1a]',
+      'border border-[#F7F3F0]/25 bg-[#0C0B0B]/85 text-white hover:border-[#F7F3F0]/55 hover:bg-[#1C1919]',
   }[variant];
 
   const badgeClasses = {
@@ -49,7 +46,7 @@ export function ActionPill({
 
   const content = (
     <>
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:translate-x-0.5 ${
           icon === 'up-right' ? 'group-hover:-translate-y-0.5' : ''
@@ -69,7 +66,7 @@ export function ActionPill({
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
         aria-label={ariaLabel}
-        className={`${baseClasses} ${sizeClasses} ${variantClasses} ${className}`}
+        className={`${baseClasses} ${variantClasses} ${className}`}
       >
         {content}
       </a>
@@ -81,7 +78,7 @@ export function ActionPill({
       type={type}
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`${baseClasses} ${sizeClasses} ${variantClasses} ${className}`}
+      className={`${baseClasses} ${variantClasses} ${className}`}
     >
       {content}
     </button>

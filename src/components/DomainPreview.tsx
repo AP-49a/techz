@@ -1,26 +1,28 @@
+import { useEffect, useState } from 'react';
 import type { DomainRecord } from '../data/domains';
 
 interface DomainPreviewProps {
   domain: DomainRecord;
 }
 
-export function DomainPreview({ domain }: DomainPreviewProps) {
-  return (
-    <div className="relative h-full w-full overflow-hidden rounded-[24px] border border-white/10 bg-[#0b0b0b]">
-      {/* Consistent atmospheric scarlet wash */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-75"
-        style={{
-          background:
-            'radial-gradient(circle at 72% 28%, rgba(255,32,32,0.22), transparent 55%), radial-gradient(circle at 18% 85%, rgba(139,0,0,0.25), transparent 50%)',
-        }}
-        aria-hidden="true"
-      />
+const CIRCUIT_IMG_SRC = '/images/featured-circuit.jpg';
 
-      {/* Subtle corner index */}
-      <div className="pointer-events-none absolute left-5 top-5 z-10 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#BDBDBD]">
-        <span className="text-[#FF2020]">{domain.number}</span>
-        <span>/</span>
+export function DomainPreview({ domain }: DomainPreviewProps) {
+  // Preload circuit board preview once so domain swaps never flash blank
+  useEffect(() => {
+    const img = new Image();
+    img.src = CIRCUIT_IMG_SRC;
+  }, []);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-[24px] border border-[#F7F3F0]/10 bg-[#0C0B0B] isolation-isolate">
+      {/* Consistent eased crimson atmospheric wash */}
+      <div className="scrim-preview-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      {/* Subtle corner index with slashed zeros */}
+      <div className="pointer-events-none absolute left-5 top-5 z-10 flex items-center gap-2 type-label font-medium uppercase tracking-[0.12em] text-[#BDB8B5]">
+        <span className="font-mono num-code text-[#FF2020]">{domain.number}</span>
+        <span aria-hidden="true">/</span>
         <span>{domain.previewLabel}</span>
       </div>
 
@@ -56,7 +58,7 @@ function SortingBarsVisual() {
 
   return (
     <div className="flex h-full w-full max-w-[440px] flex-col justify-end gap-4 pb-2">
-      <div className="flex items-end justify-between gap-2 h-[190px] sm:h-[220px]">
+      <div className="flex h-[190px] items-end justify-between gap-2 sm:h-[220px]">
         {bars.map((bar, idx) => (
           <div
             key={idx}
@@ -64,20 +66,20 @@ function SortingBarsVisual() {
             style={{
               height: bar.h,
               background: bar.active
-                ? 'linear-gradient(180deg, #FF2020 0%, #8B0000 100%)'
+                ? 'linear-gradient(180deg, #FF2020 0%, #C41212 50%, #8B0000 100%)'
                 : idx % 3 === 0
-                  ? 'linear-gradient(180deg, #FFFFFF 0%, #666666 100%)'
-                  : 'linear-gradient(180deg, #3a3a3a 0%, #161616 100%)',
+                  ? 'linear-gradient(180deg, #FFFFFF 0%, #BDB8B5 55%, #5C5552 100%)'
+                  : 'linear-gradient(180deg, #423D3B 0%, #24201F 60%, #141212 100%)',
               animation: 'sortBarPulse 2.8s ease-in-out infinite',
               animationDelay: bar.delay,
-              boxShadow: bar.active ? '0 0 18px rgba(255,32,32,0.4)' : 'none',
+              boxShadow: bar.active ? '0 0 18px rgba(180, 12, 12, 0.36)' : 'none',
             }}
           />
         ))}
       </div>
-      <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[11px] text-[#BDBDBD]">
+      <div className="flex items-center justify-between border-t border-[#F7F3F0]/10 pt-3 font-mono num-code type-label text-[#BDB8B5]">
         <span>O(n log n)</span>
-        <span className="text-[#FF2020]">pivot[6]</span>
+        <span className="text-[#FF2020]">pivot[06]</span>
         <span>sorted: 12</span>
       </div>
     </div>
@@ -85,17 +87,24 @@ function SortingBarsVisual() {
 }
 
 function CircuitBoardVisual() {
+  const [loaded, setLoaded] = useState(false);
+
   return (
-    <div className="relative h-full w-full min-h-[220px] overflow-hidden rounded-2xl border border-white/10">
+    <div className="relative h-full w-full min-h-[220px] overflow-hidden rounded-2xl border border-[#F7F3F0]/10 bg-[#141212]">
       <img
-        src="/images/featured-circuit.jpg"
+        src={CIRCUIT_IMG_SRC}
         alt="Macro close-up of a matte-black printed circuit board illuminated in scarlet light"
-        className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-        loading="lazy"
+        width={1000}
+        height={750}
+        decoding="sync"
+        onLoad={() => setLoaded(true)}
+        className={`h-full w-full object-cover transition-[opacity,transform] duration-300 hover:scale-[1.03] ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/70 via-transparent to-transparent" />
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-white/15 bg-[#050505]/75 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" />
+      <div className="scrim-card-bottom pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#050505]/80 px-3 py-1 font-mono num-code type-label text-white backdrop-blur-sm">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
         <span>GPIO · I2C · SPI · MQTT</span>
       </div>
     </div>
@@ -110,7 +119,6 @@ function NetworkDiagramVisual() {
       role="img"
       aria-label="Cybersecurity network topology diagram showing guarded perimeter nodes"
     >
-      {/* Perimeter ring */}
       <circle
         cx="210"
         cy="130"
@@ -125,10 +133,9 @@ function NetworkDiagramVisual() {
         cy="130"
         r="58"
         fill="rgba(139,0,0,0.12)"
-        stroke="rgba(255,255,255,0.16)"
+        stroke="rgba(247,243,240,0.16)"
         strokeWidth="1"
       />
-      {/* Connecting edges */}
       {[
         [72, 70, 210, 130],
         [72, 190, 210, 130],
@@ -143,14 +150,13 @@ function NetworkDiagramVisual() {
           y1={y1}
           x2={x2}
           y2={y2}
-          stroke={idx % 2 === 0 ? '#FF2020' : 'rgba(255,255,255,0.35)'}
+          stroke={idx % 2 === 0 ? '#FF2020' : 'rgba(247,243,240,0.34)'}
           strokeWidth="1.5"
           strokeDasharray="4 5"
           className="anim-signal-flow"
           style={{ animation: 'signalFlow 3.2s linear infinite' }}
         />
       ))}
-      {/* Outer nodes */}
       {[
         [72, 70, false],
         [72, 190, true],
@@ -164,7 +170,7 @@ function NetworkDiagramVisual() {
             cx={cx as number}
             cy={cy as number}
             r="11"
-            fill={alert ? '#FF2020' : '#181818'}
+            fill={alert ? '#FF2020' : '#1C1919'}
             stroke={alert ? '#FF2020' : '#FFFFFF'}
             strokeWidth="1.5"
           />
@@ -172,12 +178,11 @@ function NetworkDiagramVisual() {
             cx={cx as number}
             cy={cy as number}
             r="3"
-            fill={alert ? '#FFFFFF' : '#BDBDBD'}
+            fill={alert ? '#FFFFFF' : '#BDB8B5'}
           />
         </g>
       ))}
-      {/* Center shield core */}
-      <circle cx="210" cy="130" r="24" fill="#141414" stroke="#FF2020" strokeWidth="2" />
+      <circle cx="210" cy="130" r="24" fill="#141212" stroke="#FF2020" strokeWidth="2" />
       <path
         d="M210 116 L221 121 V131 C221 138 216 143 210 146 C204 143 199 138 199 131 V121 Z"
         fill="rgba(255,32,32,0.22)"
@@ -197,11 +202,10 @@ function InfrastructureNodesVisual() {
       role="img"
       aria-label="Connected cloud and DevOps infrastructure nodes diagram"
     >
-      {/* Pipeline edges */}
       <path
         d="M68 130 H148 M148 130 L218 68 M148 130 L218 192 M218 68 L302 104 M218 192 L302 156 M302 104 L352 130 M302 156 L352 130"
         fill="none"
-        stroke="rgba(255,255,255,0.28)"
+        stroke="rgba(247,243,240,0.26)"
         strokeWidth="2"
       />
       <path
@@ -213,7 +217,6 @@ function InfrastructureNodesVisual() {
         className="anim-signal-flow"
         style={{ animation: 'signalFlow 2.6s linear infinite' }}
       />
-      {/* Node boxes */}
       {[
         { x: 40, y: 108, w: 56, h: 44, label: 'GIT', accent: false },
         { x: 120, y: 108, w: 56, h: 44, label: 'CI', accent: true },
@@ -230,15 +233,15 @@ function InfrastructureNodesVisual() {
             width={n.w}
             height={n.h}
             rx="10"
-            fill={n.accent ? '#FF2020' : '#141414'}
-            stroke={n.accent ? '#FF2020' : 'rgba(255,255,255,0.24)'}
+            fill={n.accent ? '#FF2020' : '#141212'}
+            stroke={n.accent ? '#FF2020' : 'rgba(247,243,240,0.24)'}
             strokeWidth="1.5"
           />
           <text
             x={n.x + n.w / 2}
             y={n.y + n.h / 2 + 4}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="12"
             fontFamily="ui-monospace, monospace"
             fontWeight="600"
             fill="#FFFFFF"
@@ -288,7 +291,7 @@ function NeuralNetworkVisual() {
           y1={e.y1}
           x2={e.x2}
           y2={e.y2}
-          stroke={e.hot ? '#FF2020' : 'rgba(255,255,255,0.16)'}
+          stroke={e.hot ? '#FF2020' : 'rgba(247,243,240,0.16)'}
           strokeWidth={e.hot ? '1.6' : '1'}
         />
       ))}
@@ -301,7 +304,7 @@ function NeuralNetworkVisual() {
               cx={layer.x}
               cy={y}
               r={lIdx === layers.length - 1 ? 11 : 9}
-              fill={hot ? '#FF2020' : '#141414'}
+              fill={hot ? '#FF2020' : '#141212'}
               stroke={hot ? '#FF2020' : '#FFFFFF'}
               strokeWidth="1.5"
               className={hot ? 'anim-node-pulse' : undefined}
@@ -325,29 +328,35 @@ function NeuralNetworkVisual() {
 function PhoneInterfaceVisual() {
   return (
     <div className="relative flex items-center justify-center">
-      <div className="w-[156px] rounded-[28px] border border-white/25 bg-[#0e0e0e] p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20" />
-        <div className="space-y-2.5 rounded-[20px] bg-[#141414] p-3">
+      <div className="w-[156px] rounded-[28px] border border-[#F7F3F0]/22 bg-[#0C0B0B] p-2.5 shadow-[0_24px_56px_rgba(24,8,8,0.62)]">
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#F7F3F0]/22" />
+        <div className="space-y-2.5 rounded-[20px] bg-[#141212] p-3">
           <div className="flex items-center justify-between">
             <span className="h-2.5 w-12 rounded-full bg-white/80" />
             <span className="h-4 w-4 rounded-full bg-[#FF2020]" />
           </div>
-          <div className="h-16 rounded-xl bg-gradient-to-br from-[#FF2020] to-[#8B0000] p-2.5 flex flex-col justify-end">
+          <div
+            className="flex h-16 flex-col justify-end rounded-xl p-2.5"
+            style={{
+              background:
+                'linear-gradient(135deg, #FF2020 0%, #D41616 42%, #8B0000 100%)',
+            }}
+          >
             <span className="h-2 w-14 rounded-full bg-white/90" />
             <span className="mt-1 h-1.5 w-9 rounded-full bg-white/60" />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="h-11 rounded-xl bg-white p-2 flex items-end">
+            <div className="flex h-11 items-end rounded-xl bg-white p-2">
               <span className="h-1.5 w-8 rounded-full bg-[#050505]" />
             </div>
-            <div className="h-11 rounded-xl border border-white/15 bg-[#0b0b0b] p-2 flex items-end">
-              <span className="h-1.5 w-8 rounded-full bg-[#BDBDBD]" />
+            <div className="flex h-11 items-end rounded-xl border border-[#F7F3F0]/14 bg-[#0C0B0B] p-2">
+              <span className="h-1.5 w-8 rounded-full bg-[#BDB8B5]" />
             </div>
           </div>
-          <div className="h-7 rounded-full border border-white/15 bg-[#050505] flex items-center justify-around px-3">
+          <div className="flex h-7 items-center justify-around rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-3">
             <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
-            <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/40" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/40" />
           </div>
         </div>
       </div>
@@ -357,44 +366,48 @@ function PhoneInterfaceVisual() {
 
 function BrowserPreviewVisual() {
   return (
-    <div className="w-full max-w-[390px] overflow-hidden rounded-2xl border border-white/20 bg-[#0d0d0d] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-      {/* Window chrome */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#141414] px-4 py-2.5">
+    <div className="w-full max-w-[390px] overflow-hidden rounded-2xl border border-[#F7F3F0]/18 bg-[#0C0B0B] shadow-[0_24px_56px_rgba(24,8,8,0.62)]">
+      <div className="flex items-center justify-between border-b border-[#F7F3F0]/10 bg-[#141212] px-4 py-2.5">
         <div className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#FF2020]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#F7F3F0]/28" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#F7F3F0]/28" />
         </div>
-        <div className="h-5 w-36 rounded-full bg-[#050505] px-2.5 flex items-center font-mono text-[9px] text-[#BDBDBD]">
+        <div className="flex h-5 items-center rounded-full bg-[#050505] px-3 font-mono num-code type-label text-[#BDB8B5]">
           rcctechz.local
         </div>
         <div className="w-6" />
       </div>
-      {/* Layout wireframe */}
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
           <div className="h-3 w-16 rounded-full bg-white/85" />
           <div className="flex gap-1.5">
-            <div className="h-3 w-8 rounded-full bg-white/20" />
-            <div className="h-3 w-8 rounded-full bg-white/20" />
+            <div className="h-3 w-8 rounded-full bg-[#F7F3F0]/20" />
+            <div className="h-3 w-8 rounded-full bg-[#F7F3F0]/20" />
             <div className="h-3 w-10 rounded-full bg-[#FF2020]" />
           </div>
         </div>
         <div className="grid grid-cols-12 gap-2.5">
-          <div className="col-span-7 rounded-xl border border-white/10 bg-gradient-to-br from-[#1b0808] to-[#0a0a0a] p-3">
+          <div
+            className="col-span-7 rounded-xl border border-[#F7F3F0]/10 p-3"
+            style={{
+              background:
+                'linear-gradient(135deg, #240A0A 0%, #140808 55%, #0C0B0B 100%)',
+            }}
+          >
             <div className="h-2.5 w-24 rounded-full bg-white" />
             <div className="mt-2 h-2.5 w-16 rounded-full bg-[#FF2020]" />
             <div className="mt-4 h-5 w-16 rounded-full bg-white" />
           </div>
-          <div className="col-span-5 rounded-xl bg-white p-3 flex flex-col justify-between">
+          <div className="col-span-5 flex flex-col justify-between rounded-xl bg-white p-3">
             <div className="h-2 w-10 rounded-full bg-[#050505]/70" />
             <div className="h-5 w-full rounded-full bg-[#FF2020]" />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <div className="h-12 rounded-xl border border-white/10 bg-[#141414]" />
-          <div className="h-12 rounded-xl border border-white/10 bg-[#141414]" />
-          <div className="h-12 rounded-xl border border-[#FF2020]/50 bg-[#1d0707]" />
+          <div className="h-12 rounded-xl border border-[#F7F3F0]/10 bg-[#141212]" />
+          <div className="h-12 rounded-xl border border-[#F7F3F0]/10 bg-[#141212]" />
+          <div className="h-12 rounded-xl border border-[#FF2020]/50 bg-[#1E0808]" />
         </div>
       </div>
     </div>

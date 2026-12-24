@@ -31,103 +31,98 @@ export function Gallery() {
       id="gallery"
       ref={ref}
       aria-labelledby="gallery-heading"
-      className="relative border-t border-white/10 py-16 sm:py-20 lg:py-28"
+      className="relative border-t border-[#F7F3F0]/10 py-16 sm:py-20 lg:py-28"
     >
       <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
-        <div
-          className={`grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end reveal-item ${
-            revealed ? 'reveal-visible' : 'reveal-pending'
-          }`}
-        >
-          <div className="lg:col-span-3">
-            <SectionLabel>Gallery</SectionLabel>
-          </div>
-          <div className="lg:col-span-9">
-            <h2
-              id="gallery-heading"
-              className="display-heading text-[clamp(2.2rem,5.2vw,4.5rem)] text-white"
-            >
-              <span>MOMENTS</span>{' '}
-              <span className="italic text-[#FF2020]">IN MOTION</span>
-            </h2>
-          </div>
-        </div>
-
-        {GALLERY_ITEMS.length === 0 ? (
-          <div className="mt-10 rounded-[26px] border border-white/10 bg-[#141414] p-7 sm:p-9 lg:mt-14">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF2020]">
-              Activity Archive
-            </span>
-            <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-white">
-              Approved event photography coming soon
-            </h3>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#BDBDBD]">
-              Verified photographs from workshops, hardware builds, talks, and hackathons with event
-              captions will appear in this gallery once approved.
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
-              {visibleItems.map((item, idx) => (
-                <figure key={item.id} className="group">
-                  <button
-                    ref={(el) => {
-                      triggerRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    aria-label={`Open photo: ${item.caption}`}
-                    className="relative block aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#141414] text-left transition-colors hover:border-[#FF2020]/70 cursor-pointer"
-                  >
-                    <img
-                      src={item.src}
-                      alt={item.alt}
-                      width={item.width}
-                      height={item.height}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 px-1">
-                    <span className="text-xs leading-snug text-[#BDBDBD]">{item.caption}</span>
-                    {item.eventLabel && (
-                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-white/55">
-                        {item.eventLabel}
-                      </span>
-                    )}
-                  </figcaption>
-                </figure>
-              ))}
+        <div className={`reveal-item ${revealed ? 'reveal-visible' : 'reveal-pending'}`}>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-3">
+              <SectionLabel>Gallery</SectionLabel>
             </div>
+            <div className="min-w-0 lg:col-span-9">
+              <h2 id="gallery-heading" className="type-section text-white">
+                <span>MOMENTS</span>{' '}
+                <span className="italic text-[#FF2020]">IN MOTION</span>
+              </h2>
+            </div>
+          </div>
 
-            {hasMore && (
-              <div className="mt-8 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAll((prev) => !prev)}
-                  aria-expanded={showAll}
-                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-full border border-white/25 bg-[#141414] px-6 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-white hover:bg-white hover:text-[#050505] cursor-pointer"
-                >
-                  <span>
-                    {showAll
-                      ? 'Show Fewer Photos'
-                      : `Load More (${GALLERY_ITEMS.length - INITIAL_COUNT} more)`}
-                  </span>
-                  {showAll ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </button>
+          {GALLERY_ITEMS.length === 0 ? (
+            <div className="mt-10 rounded-[26px] border border-[#F7F3F0]/10 bg-[#141212] p-7 sm:p-9 lg:mt-14">
+              <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                Status · Archive Pending
+              </span>
+              <h3 className="type-heading mt-2 font-medium text-white">
+                Approved event photography coming soon
+              </h3>
+              <p className="type-body mt-2 max-w-xl text-[#BDB8B5]">
+                Verified photographs from workshops, hardware builds, talks, and hackathons with
+                event captions will appear in this gallery once approved.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+                {visibleItems.map((item, idx) => (
+                  <figure key={item.id} className="group min-w-0">
+                    <button
+                      ref={(el) => {
+                        triggerRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      onClick={() => setLightboxIndex(idx)}
+                      aria-label={`Open photo: ${item.caption}`}
+                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[#F7F3F0]/10 bg-[#141212] text-left transition-colors hover:border-[#FF2020]/70 cursor-pointer"
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.alt}
+                        width={item.width}
+                        height={item.height}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                      <div
+                        className="scrim-card-bottom pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 px-1">
+                      <span className="type-label text-[#BDB8B5]">{item.caption}</span>
+                      {item.eventLabel && (
+                        <span className="font-mono num-code type-label shrink-0 uppercase tracking-[0.06em] text-[#9A9390] whitespace-nowrap">
+                          {item.eventLabel}
+                        </span>
+                      )}
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
-            )}
-          </>
-        )}
+
+              {hasMore && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((prev) => !prev)}
+                    aria-expanded={showAll}
+                    className="type-label inline-flex min-h-[46px] items-center gap-2.5 rounded-full border border-[#F7F3F0]/24 bg-[#141212] px-6 font-semibold uppercase tracking-[0.08em] text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505] cursor-pointer"
+                  >
+                    <span className="num-code">
+                      {showAll
+                        ? 'Show Fewer Photos'
+                        : `Load More (${GALLERY_ITEMS.length - INITIAL_COUNT} more)`}
+                    </span>
+                    {showAll ? (
+                      <ChevronUp className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {lightboxIndex !== null && (

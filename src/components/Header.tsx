@@ -30,9 +30,9 @@ export function Header({ activeSection }: HeaderProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,padding] duration-300 ${
         scrolled
-          ? 'border-b border-white/10 bg-[#050505]/82 backdrop-blur-xl py-2.5'
+          ? 'border-b border-[#F7F3F0]/10 bg-[#050505]/86 backdrop-blur-md py-2.5'
           : 'bg-transparent py-3 md:py-3.5'
       }`}
     >
@@ -41,7 +41,7 @@ export function Header({ activeSection }: HeaderProps) {
         <a
           href="#home"
           aria-label="RCCTechz Home"
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 transition-opacity hover:opacity-90 sm:gap-2.5"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90 sm:gap-2.5"
         >
           <img
             src="/images/rcctechz-mark.png"
@@ -51,7 +51,7 @@ export function Header({ activeSection }: HeaderProps) {
             className="h-7 w-auto object-contain sm:h-9"
             aria-hidden="true"
           />
-          <span className="font-display text-[17px] leading-none tracking-[-0.03em] sm:text-[22px]">
+          <span className="type-heading leading-none whitespace-nowrap">
             <span className="font-bold text-white">RCC</span>
             <span className="font-normal text-[#FF2020]">TechZ</span>
           </span>
@@ -69,10 +69,10 @@ export function Header({ activeSection }: HeaderProps) {
                 key={item.id}
                 href={item.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`inline-flex min-h-[38px] items-center rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-all duration-200 xl:px-4 ${
+                className={`inline-flex min-h-[38px] items-center rounded-full px-3.5 type-label font-medium whitespace-nowrap transition-[background-color,color] duration-200 xl:px-4 ${
                   isActive
-                    ? 'bg-white text-[#050505] shadow-[0_2px_10px_rgba(255,255,255,0.18)]'
-                    : 'text-white/80 hover:text-white'
+                    ? 'bg-white text-[#050505] shadow-[0_4px_14px_rgba(24,10,8,0.22)]'
+                    : 'text-[#ECE6E3]/82 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -85,11 +85,11 @@ export function Header({ activeSection }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-2">
           <a
             href="#join"
-            className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF2020] pl-3.5 pr-1.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-white whitespace-nowrap shadow-[0_8px_24px_rgba(255,32,32,0.3)] transition-all duration-200 hover:bg-[#ff3636] sm:gap-2.5 sm:pl-4 sm:text-xs"
+            className="on-scarlet group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF2020] pl-3.5 pr-1.5 py-1.5 type-label font-semibold uppercase tracking-[0.04em] text-white whitespace-nowrap shadow-[0_10px_28px_rgba(120,6,6,0.48)] transition-[background-color] duration-200 hover:bg-[#ff3636] sm:gap-2.5 sm:pl-4"
           >
-            <span>Join Us</span>
+            <span className="whitespace-nowrap">Join Us</span>
             <span
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             >
               <ArrowUpRight className="h-4 w-4 stroke-[2.25]" />
@@ -102,7 +102,7 @@ export function Header({ activeSection }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-panel"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="glass-nav inline-flex h-[44px] w-[44px] items-center justify-center rounded-full text-white transition-colors hover:border-white/30 lg:hidden cursor-pointer"
+            className="glass-nav inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full text-white transition-colors hover:border-[#F7F3F0]/35 lg:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -113,7 +113,7 @@ export function Header({ activeSection }: HeaderProps) {
       {menuOpen && (
         <div
           id="mobile-nav-panel"
-          className="mx-4 mt-3 overflow-hidden rounded-3xl border border-white/15 bg-[#0c0c0c]/95 p-3 shadow-2xl backdrop-blur-2xl sm:mx-8 lg:hidden"
+          className="mx-3.5 mt-3 overflow-hidden rounded-3xl border border-[#F7F3F0]/14 bg-[#0C0B0B]/96 p-3 shadow-[0_24px_60px_rgba(18,6,6,0.6)] backdrop-blur-lg sm:mx-8 lg:hidden"
         >
           <nav aria-label="Mobile" className="grid grid-cols-1 gap-1">
             {NAV_ITEMS.map((item) => {
@@ -124,10 +124,10 @@ export function Header({ activeSection }: HeaderProps) {
                   href={item.href}
                   aria-current={isActive ? 'location' : undefined}
                   onClick={() => setMenuOpen(false)}
-                  className={`flex min-h-[46px] items-center justify-between rounded-2xl px-4 text-sm font-medium transition-colors ${
+                  className={`flex min-h-[46px] items-center justify-between rounded-2xl px-4 type-body font-medium whitespace-nowrap transition-colors ${
                     isActive
                       ? 'bg-white text-[#050505]'
-                      : 'text-white/85 hover:bg-white/[0.06] hover:text-white'
+                      : 'text-[#ECE6E3]/90 hover:bg-[#1C1919] hover:text-white'
                   }`}
                 >
                   <span>{item.label}</span>

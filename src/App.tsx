@@ -28,7 +28,7 @@ export function App() {
   const { selectedDomainId, selectDomain } = useDomainHashSelection('iot-robotics');
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
+    <div className="min-h-svh bg-[#050505] text-white">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>

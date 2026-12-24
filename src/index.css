@@ -1,18 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core RCCTechz palette tokens */
+  /* Core RCCTechz palette — warm obsidian & neutral gray temperature throughout */
   --color-obsidian: #050505;
-  --color-surface: #141414;
-  --color-surface-elevated: #1b1b1b;
+  --color-surface: #141212;
+  --color-surface-elevated: #1c1919;
+  --color-surface-deep: #0c0b0b;
   --color-scarlet: #FF2020;
   --color-crimson: #8B0000;
-  --color-muted: #BDBDBD;
-  --color-divider: rgba(255, 255, 255, 0.12);
+  --color-muted: #BDB8B5;
+  --color-dim: #9A9390;
+  --color-divider: rgba(247, 243, 240, 0.12);
 
-  /* Typography */
+  /* Palette-matched status colors (zero borrowed template greens/blues/yellows) */
+  --color-status-open: #FF2020;
+  --color-status-ready: #ECE6E3;
+  --color-status-warn: #FF6247;
+  --color-status-muted: #BDB8B5;
+
+  /* Typography families */
   --font-display: "Inter Tight", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Inter", "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Strict 5-step type scale across the entire site (nothing below 12px) */
+  --text-xs: 0.75rem;                                /* 12px — labels, tags, metadata */
+  --text-sm: 0.9375rem;                              /* 15px — body copy, buttons, links */
+  --text-lg: 1.375rem;                               /* 22px — card titles, nav brand, rows */
+  --text-xl: clamp(2.15rem, 4.8vw, 4.25rem);         /* Section display headings */
+  --text-display: clamp(3.15rem, 8.6vw, 6.75rem);    /* Hero headline */
 }
 
 :root {
@@ -37,10 +52,11 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   background-color: #050505;
   color: #ffffff;
   overflow-x: clip;
+  overflow-wrap: anywhere;
 }
 
 /* Ensure anchored sections clear the sticky header */
@@ -49,66 +65,221 @@ section[id],
   scroll-margin-top: var(--scroll-offset);
 }
 
-/* Display typography utility matching the agency reference */
-.font-display {
-  font-family: var(--font-display);
+/* Strict 5-step type utility classes (minimum weight 400 on small text) */
+.type-label {
+  font-size: var(--text-xs);
+  line-height: 1.35;
 }
 
-.display-heading {
+.type-body {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.type-heading {
   font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -0.035em;
   line-height: 0.94;
 }
 
-/* Glass surface reserved exclusively for navigation pill and hero featured tile */
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.038em;
+  line-height: 0.92;
+}
+
+/* Slashed zeros & tabular numerals in codes, counters, and timestamps */
+code,
+kbd,
+samp,
+.font-mono,
+.num-code {
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+/* Hanging punctuation for editorial quotes (with Chromium margin fallback) */
+.hanging-quote {
+  hanging-punctuation: first last;
+  quotes: "\201C" "\201D" "\2018" "\2019";
+  position: relative;
+}
+
+.hanging-quote::before {
+  content: open-quote;
+  position: absolute;
+  left: -0.52em;
+  top: 0;
+  color: #FF2020;
+  pointer-events: none;
+}
+
+.hanging-quote::after {
+  content: close-quote;
+  color: #FF2020;
+  margin-left: 0.04em;
+}
+
+/* Eased multi-stop scrims — no harsh linear gradient cutoff lines */
+.scrim-hero-glow {
+  background: radial-gradient(
+    ellipse 66% 92% at 65% 48%,
+    rgba(255, 32, 32, 0.5) 0%,
+    rgba(196, 18, 18, 0.36) 24%,
+    rgba(139, 0, 0, 0.22) 44%,
+    rgba(64, 8, 8, 0.14) 62%,
+    rgba(18, 6, 6, 0.08) 78%,
+    rgba(5, 5, 5, 0) 100%
+  );
+}
+
+.scrim-hero-left {
+  background: linear-gradient(
+    90deg,
+    rgba(5, 5, 5, 0.94) 0%,
+    rgba(5, 5, 5, 0.82) 16%,
+    rgba(5, 5, 5, 0.58) 32%,
+    rgba(5, 5, 5, 0.28) 48%,
+    rgba(5, 5, 5, 0.09) 64%,
+    rgba(5, 5, 5, 0.03) 78%,
+    rgba(5, 5, 5, 0.26) 100%
+  );
+}
+
+.scrim-hero-vertical {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 5, 0.56) 0%,
+    rgba(5, 5, 5, 0.26) 12%,
+    rgba(5, 5, 5, 0.06) 24%,
+    rgba(5, 5, 5, 0) 40%,
+    rgba(5, 5, 5, 0) 64%,
+    rgba(5, 5, 5, 0.14) 78%,
+    rgba(5, 5, 5, 0.42) 90%,
+    rgba(5, 5, 5, 0.66) 100%
+  );
+}
+
+.scrim-card-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 5, 0) 0%,
+    rgba(5, 5, 5, 0.04) 36%,
+    rgba(5, 5, 5, 0.16) 56%,
+    rgba(5, 5, 5, 0.42) 76%,
+    rgba(5, 5, 5, 0.72) 100%
+  );
+}
+
+.scrim-events-tile {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 6, 6, 0.34) 0%,
+    rgba(10, 5, 5, 0.38) 28%,
+    rgba(8, 5, 5, 0.56) 56%,
+    rgba(6, 5, 5, 0.8) 80%,
+    rgba(5, 5, 5, 0.92) 100%
+  );
+}
+
+.scrim-join-glow {
+  background: radial-gradient(
+    ellipse 62% 84% at 88% 50%,
+    rgba(255, 32, 32, 0.28) 0%,
+    rgba(182, 16, 16, 0.2) 24%,
+    rgba(139, 0, 0, 0.14) 44%,
+    rgba(60, 8, 8, 0.07) 64%,
+    rgba(5, 5, 5, 0) 84%
+  );
+}
+
+.scrim-preview-glow {
+  background:
+    radial-gradient(
+      circle at 72% 28%,
+      rgba(255, 32, 32, 0.22) 0%,
+      rgba(139, 0, 0, 0.1) 30%,
+      rgba(5, 5, 5, 0) 64%
+    ),
+    radial-gradient(
+      circle at 18% 85%,
+      rgba(139, 0, 0, 0.24) 0%,
+      rgba(68, 4, 4, 0.1) 30%,
+      rgba(5, 5, 5, 0) 62%
+    );
+}
+
+/* Hue-tinted glass surfaces reserved for nav pill and hero featured tile */
 .glass-nav {
-  background: rgba(14, 14, 14, 0.62);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+  background: rgba(16, 14, 14, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(247, 243, 240, 0.14);
+  box-shadow: 0 12px 32px rgba(18, 6, 6, 0.48);
 }
 
 .glass-feature {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(20, 8, 8, 0.56) 100%
+    rgba(255, 248, 246, 0.15) 0%,
+    rgba(64, 18, 16, 0.22) 32%,
+    rgba(28, 10, 10, 0.48) 72%,
+    rgba(20, 8, 8, 0.62) 100%
   );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 245, 242, 0.22);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    0 24px 56px rgba(56, 6, 6, 0.5),
+    0 8px 20px rgba(24, 6, 6, 0.36),
+    inset 0 1px 0 rgba(255, 245, 242, 0.2);
 }
 
-/* Subtle section reveal animation — content remains visible when reduced motion is preferred */
+/* Group-level fade — overlapping children fade together as one composited layer */
 .reveal-item {
+  isolation: isolate;
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .reveal-pending {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate3d(0, 16px, 0);
   }
 
   .reveal-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Accessible visible focus rings */
+/* Never remove focus rings — visible on both obsidian AND scarlet surfaces */
 :focus-visible {
   outline: 2px solid #FF2020;
   outline-offset: 3px;
+  box-shadow: 0 0 0 2px #050505;
+}
+
+.on-scarlet:focus-visible,
+[data-surface="scarlet"]:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #8B0000;
 }
 
 /* Skip link */
@@ -121,9 +292,11 @@ section[id],
   color: #ffffff;
   padding: 12px 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
+  box-shadow: 0 10px 28px rgba(120, 8, 8, 0.5);
   transition: top 0.15s ease;
 }
 
@@ -131,26 +304,26 @@ section[id],
   top: 16px;
 }
 
-/* Subtle animations for domain previews */
+/* Compositor-only smooth 60fps domain preview animations */
 @keyframes sortBarPulse {
   0%, 100% {
     transform: scaleY(1);
-    opacity: 0.92;
+    opacity: 0.94;
   }
   50% {
-    transform: scaleY(0.45);
-    opacity: 0.55;
+    transform: scaleY(0.5);
+    opacity: 0.62;
   }
 }
 
 @keyframes nodePulse {
   0%, 100% {
-    opacity: 0.45;
+    opacity: 0.55;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.18);
+    transform: scale(1.16);
   }
 }
 
@@ -163,20 +336,16 @@ section[id],
   }
 }
 
-@keyframes barSweep {
-  0%, 100% {
-    transform: translateX(-8%);
-  }
-  50% {
-    transform: translateX(8%);
-  }
+.anim-sort-bar,
+.anim-node-pulse {
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-sort-bar,
   .anim-node-pulse,
-  .anim-signal-flow,
-  .anim-bar-sweep {
+  .anim-signal-flow {
     animation: none !important;
+    will-change: auto;
   }
 }

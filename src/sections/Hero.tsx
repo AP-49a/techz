@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { TECH_STRIP_ITEMS } from '../data/domains';
 import { ActionPill } from '../components/ActionPill';
 import { SectionLabel } from '../components/SectionLabel';
 import { usePrefersReducedMotion } from '../hooks/useMotion';
+
+const HeroKeySwitch = lazy(() => import('../components/HeroKeySwitch'));
 
 interface HeroProps {
   onSelectFeaturedDomain: () => void;
@@ -12,7 +14,8 @@ interface HeroProps {
 export function Hero({ onSelectFeaturedDomain }: HeroProps) {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const [isKeyOpen, setIsKeyOpen] = useState(false);
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
@@ -31,12 +34,26 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
     const rect = event.currentTarget.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    setParallax({ x: nx * 16, y: ny * 12 });
+    setPointer({ x: nx, y: ny });
   };
 
   const handlePointerLeave = () => {
-    setParallax({ x: 0, y: 0 });
+    setPointer({ x: 0, y: 0 });
+    setIsKeyOpen(false);
   };
+
+  const posterFallback = (
+    <div className="flex h-full w-full items-center justify-center">
+      <img
+        src="/images/keycap-poster.jpg"
+        alt="Red mechanical keyboard keycap and switch"
+        width={1344}
+        height={756}
+        decoding="sync"
+        className="h-full w-full object-contain opacity-95"
+      />
+    </div>
+  );
 
   return (
     <section
@@ -45,71 +62,31 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
       className="pt-[76px] pb-0 sm:pt-[80px] md:pt-[82px]"
     >
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        {/* Main rounded hero container matching reference composition */}
+        {/* Main rounded hero container using svh so mobile address bars never jump layout */}
         <div
           ref={heroRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#050505] sm:rounded-[28px] lg:rounded-[32px] min-h-[580px] lg:min-h-[600px] xl:min-h-[630px] flex flex-col justify-between"
+          className="relative flex min-h-[min(82svh,640px)] flex-col justify-between overflow-hidden rounded-[22px] border border-[#F7F3F0]/10 bg-[#050505] sm:rounded-[28px] lg:min-h-[620px] lg:rounded-[32px] xl:min-h-[650px]"
         >
-          {/* Saturated crimson/scarlet atmospheric glow backdrop */}
+          {/* Eased crimson atmospheric glow backdrop behind the 3D red key switch */}
+          <div className="scrim-hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+
+          {/* Eased multi-stop left & vertical scrims — keeps headline contrast sharp */}
+          <div className="scrim-hero-left pointer-events-none absolute inset-0" aria-hidden="true" />
           <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 92% at 64% 48%, rgba(255,32,32,0.52) 0%, rgba(139,0,0,0.42) 38%, rgba(16,4,4,0.88) 72%, #050505 100%)',
-            }}
+            className="scrim-hero-vertical pointer-events-none absolute inset-0"
             aria-hidden="true"
           />
 
-          {/* Black metallic twisted fin sculpture (NO people, faces, or silhouettes) */}
-          <div
-            className="pointer-events-none absolute inset-0 hidden md:block transition-transform duration-500 ease-out"
-            style={{
-              transform: reducedMotion
-                ? undefined
-                : `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.03)`,
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/hero-sculpture.jpg"
-              alt=""
-              width={1344}
-              height={756}
-              className="h-full w-full object-cover object-[72%_center] opacity-95 mix-blend-lighten"
-              fetchPriority="high"
-            />
-          </div>
-
-          {/* Left readability vignette so headline contrast stays razor-sharp */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.68) 38%, rgba(5,5,5,0.12) 66%, rgba(5,5,5,0.28) 100%)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Subtle top/bottom vignette */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0) 24%, rgba(5,5,5,0) 74%, rgba(5,5,5,0.62) 100%)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Foreground 12-column asymmetric hero grid */}
-          <div className="relative z-10 grid flex-1 grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-12 lg:gap-6 lg:p-12 xl:p-14">
+          {/* Foreground 12-column asymmetric hero grid: Headline | Interactive 3D Key | Featured Domain */}
+          <div className="relative z-10 grid flex-1 grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-12 lg:items-stretch lg:gap-4 lg:p-10 xl:p-12">
             {/* Left column: Label + Oversized Display Headline */}
-            <div className="flex flex-col justify-between lg:col-span-7">
+            <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
               <div className="pt-2 lg:pt-6">
                 <SectionLabel>RCCIIT Technical Club</SectionLabel>
 
-                <h1 className="display-heading mt-6 text-[clamp(3.35rem,13vw,6.8rem)] text-white lg:mt-8 xl:text-[clamp(5.2rem,7.8vw,7.4rem)]">
+                <h1 className="type-display mt-6 text-white lg:mt-8">
                   <span className="block">LEARN.</span>
                   <span className="block">BUILD.</span>
                   <span className="block italic text-[#FF2020] lg:text-white">
@@ -117,37 +94,38 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                   </span>
                 </h1>
 
-                <p className="mt-5 max-w-[36ch] text-sm leading-relaxed text-[#BDBDBD] sm:text-[15px] lg:mt-6">
+                <p className="type-body mt-5 max-w-[34ch] text-[#BDB8B5] lg:mt-6">
                   Seven engineering domains, hands-on workshops, and student-built systems at RCCIIT.
                 </p>
               </div>
 
-              {/* Mobile-only sculpture card — stacks cleanly without overlapping text */}
-              <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050505] md:hidden">
-                <img
-                  src="/images/hero-sculpture.jpg"
-                  alt="Black metallic twisted fin ring sculpture illuminated with scarlet red reflections"
-                  width={1344}
-                  height={756}
-                  className="h-full w-full object-cover object-[76%_center]"
-                  fetchPriority="high"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/50 via-transparent to-transparent"
-                  aria-hidden="true"
-                />
+              {/* Mobile / Tablet 3D red mechanical key switch — stacks cleanly without overlap */}
+              <div className="relative mt-4 flex flex-col items-center lg:hidden">
+                <div className="h-[240px] w-full max-w-[320px] sm:h-[320px] sm:max-w-[400px]">
+                  <Suspense fallback={posterFallback}>
+                    <HeroKeySwitch
+                      isOpen={isKeyOpen}
+                      onToggleOpen={() => setIsKeyOpen((prev) => !prev)}
+                      onHoverChange={setIsKeyOpen}
+                      reducedMotion={reducedMotion}
+                      pointer={pointer}
+                    />
+                  </Suspense>
+                </div>
+                <span className="type-label mt-1 inline-flex items-center gap-2 rounded-full border border-[#F7F3F0]/14 bg-[#0C0B0B]/80 px-3 py-1 font-medium text-[#BDB8B5] whitespace-nowrap">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
+                  <span>{isKeyOpen ? 'Exploded · Tap to close' : 'Tap key to open'}</span>
+                </span>
               </div>
 
               {/* Bottom left: White "07 Domains" tile + Explore Domains CTA */}
-              <div className="mt-8 flex flex-wrap items-stretch gap-3 sm:gap-4 lg:mt-12">
+              <div className="mt-8 flex flex-wrap items-stretch gap-3 sm:gap-4 lg:mt-10">
                 <a
                   href="#domains"
-                  className="group flex min-h-[96px] min-w-[150px] flex-col justify-between rounded-[20px] bg-white p-5 text-[#050505] shadow-[0_14px_34px_rgba(0,0,0,0.4)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-w-[172px]"
+                  className="group flex min-h-[96px] min-w-[152px] flex-col justify-between rounded-[20px] bg-white p-5 text-[#050505] shadow-[0_14px_34px_rgba(24,8,6,0.42)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-w-[172px]"
                 >
-                  <span className="font-display text-[38px] font-medium leading-none tracking-[-0.04em]">
-                    07
-                  </span>
-                  <span className="mt-2 flex items-center justify-between text-xs font-medium uppercase tracking-[0.06em] text-[#050505]/75">
+                  <span className="type-section num-code font-medium text-[#050505]">07</span>
+                  <span className="type-label mt-2 flex items-center justify-between font-semibold uppercase tracking-[0.06em] text-[#050505]/75 whitespace-nowrap">
                     <span>Domains</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                   </span>
@@ -161,48 +139,66 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
               </div>
             </div>
 
+            {/* Center column (desktop): Unobstructed interactive 3D red mechanical key switch */}
+            <div className="relative hidden min-w-0 flex-col items-center justify-center lg:col-span-4 lg:flex">
+              <div className="relative h-[500px] w-full max-w-[460px] xl:h-[540px] xl:max-w-[500px]">
+                <Suspense fallback={posterFallback}>
+                  <HeroKeySwitch
+                    isOpen={isKeyOpen}
+                    onToggleOpen={() => setIsKeyOpen((prev) => !prev)}
+                    onHoverChange={setIsKeyOpen}
+                    reducedMotion={reducedMotion}
+                    pointer={pointer}
+                  />
+                </Suspense>
+              </div>
+              <div className="type-label mt-1 inline-flex items-center gap-2 rounded-full border border-[#F7F3F0]/14 bg-[#0C0B0B]/75 px-3.5 py-1 font-medium text-[#ECE6E3]/80 whitespace-nowrap backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
+                <span>{isKeyOpen ? 'Opened · Move cursor away to close' : 'Hover key to open'}</span>
+              </div>
+            </div>
+
             {/* Right column: Floating glass Featured Domain tile */}
-            <div className="flex flex-col justify-end lg:col-span-5 lg:items-end lg:justify-between">
+            <div className="flex min-w-0 flex-col justify-end lg:col-span-3 lg:items-end lg:justify-between">
               <div className="hidden lg:block lg:h-6" aria-hidden="true" />
 
               <button
                 type="button"
                 onClick={onSelectFeaturedDomain}
-                className="glass-feature group w-full max-w-[290px] rounded-[24px] p-3.5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/35 cursor-pointer self-start lg:self-end"
+                className="glass-feature group w-full max-w-[292px] self-start rounded-[24px] p-3.5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[#F7F3F0]/36 cursor-pointer lg:self-end"
                 aria-label="Open featured domain IoT and Robotics in the domain explorer"
               >
-                <div className="flex items-center gap-2 px-1 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
+                <div className="type-label flex items-center gap-2 px-1 pb-2.5 font-semibold uppercase tracking-[0.12em] text-[#ECE6E3] whitespace-nowrap">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF2020]" aria-hidden="true" />
                   <span>Featured Domain</span>
                 </div>
 
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#0a0a0a]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#0C0B0B]">
                   <img
                     src="/images/featured-circuit.jpg"
                     alt="Close-up of a matte-black circuit board illuminated by scarlet light"
                     width={1000}
                     height={750}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    decoding="sync"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/45 via-transparent to-transparent"
+                    className="scrim-card-bottom pointer-events-none absolute inset-0"
                     aria-hidden="true"
                   />
                 </div>
 
                 <div className="mt-3.5 px-1">
-                  <div className="font-display text-lg font-medium tracking-[-0.02em] text-white">
-                    IoT &amp; Robotics
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#BDBDBD]">
+                  <div className="type-heading font-medium text-white">IoT &amp; Robotics</div>
+                  <p className="type-label mt-1 text-[#BDB8B5]">
                     Sensors, microcontrollers and automation
                   </p>
                 </div>
 
-                <div className="mt-3.5 flex min-h-[44px] w-full items-center justify-between rounded-full bg-[#FF2020] pl-4 pr-1.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors duration-200 group-hover:bg-[#ff3636]">
+                <div className="mt-3.5 flex min-h-[44px] w-full items-center justify-between rounded-full bg-[#FF2020] pl-4 pr-1.5 py-1.5 type-label font-semibold uppercase tracking-[0.06em] text-white whitespace-nowrap shadow-[0_10px_26px_rgba(110,6,6,0.48)] transition-colors duration-200 group-hover:bg-[#ff3636]">
                   <span>Open Domain</span>
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   >
                     <ArrowRight className="h-4 w-4 stroke-[2.25]" />
@@ -210,7 +206,7 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                 </div>
               </button>
 
-              <div className="hidden lg:flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-white/65">
+              <div className="type-label hidden items-center gap-2 uppercase tracking-[0.12em] text-[#ECE6E3]/70 whitespace-nowrap lg:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
                 <span>Scroll to explore</span>
               </div>
@@ -221,17 +217,17 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
         {/* Slim monochrome technology strip below hero (tools used, no sponsorship implied) */}
         <div
           aria-label="Tools and technologies explored by members"
-          className="mt-6 border-y border-white/10 py-4 sm:py-5"
+          className="mt-6 border-y border-[#F7F3F0]/10 py-4 sm:py-5"
         >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-8">
-            <p className="shrink-0 text-[11px] leading-snug text-[#BDBDBD] md:max-w-[190px]">
+            <p className="type-label shrink-0 text-[#BDB8B5] md:max-w-[210px]">
               Core tools explored across our seven student domains.
             </p>
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2.5 md:justify-end lg:gap-x-8">
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 md:justify-end lg:gap-x-8">
               {TECH_STRIP_ITEMS.map((tool) => (
                 <li
                   key={tool}
-                  className="font-display text-sm font-medium tracking-[-0.01em] text-white/55 transition-colors hover:text-white/90 sm:text-[15px]"
+                  className="type-body font-medium text-[#BDB8B5]/80 transition-colors hover:text-white whitespace-nowrap"
                 >
                   {tool}
                 </li>
