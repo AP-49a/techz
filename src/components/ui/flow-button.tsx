@@ -63,10 +63,11 @@ export function FlowButton({
     ? 'min-h-[44px] px-7 py-2.5 type-label'
     : 'min-h-[46px] px-9 py-2.5 type-label';
 
-  // Scoped named group (`group/flow`) prevents nested parent `group` hover leakage
+  // Scoped named group (`group/flow`) + isolated stacking context prevents
+  // nested card hover leakage and 3D FlipCard compositor z-fighting.
   const theme = {
     outline: {
-      base: 'border-[1.5px] border-[#F7F3F0]/32 bg-[#0C0B0B]/70 text-white hover:border-transparent hover:text-white',
+      base: 'border-[1.5px] border-[#F7F3F0]/32 bg-[#0C0B0B]/85 text-white hover:border-transparent hover:text-white',
       circle: 'bg-[#FF2020]',
       strokeBase: 'stroke-white',
       strokeHover: 'group-hover/flow:stroke-white',
@@ -92,9 +93,9 @@ export function FlowButton({
   }[variant];
 
   const classes = [
-    'group/flow relative inline-flex shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[100px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer',
-    'transition-all duration-[600ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
-    'hover:rounded-[12px] active:scale-[0.95]',
+    'group/flow relative isolate inline-flex shrink-0 items-center justify-center gap-1 overflow-hidden rounded-[100px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer',
+    'transition-[color,border-color,border-radius,box-shadow,transform] duration-[500ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
+    'hover:rounded-[12px] active:scale-[0.96]',
     sizeClasses,
     theme.base,
     theme.shadow,
@@ -104,32 +105,32 @@ export function FlowButton({
     .filter(Boolean)
     .join(' ');
 
-  const arrowLeftHoverClass = compact ? 'group-hover/flow:left-3' : 'group-hover/flow:left-3.5';
-  const arrowRightRestClass = compact ? 'right-3' : 'right-3.5';
+  const arrowLeftPos = compact ? 'left-3' : 'left-3.5';
+  const arrowRightPos = compact ? 'right-3' : 'right-3.5';
 
   const inner = (
     <>
-      {/* Left incoming arrow (arr-2) */}
+      {/* Expanding liquid circle fill — GPU-composited scale() for flicker-free 3D card hover */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-1/2 top-1/2 z-0 aspect-square w-[140%] min-w-[260px] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full opacity-0 transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover/flow:scale-110 group-hover/flow:opacity-100 ${theme.circle}`}
+      />
+
+      {/* Left incoming arrow (arr-2) — transform-only slide */}
       <Icon
         aria-hidden="true"
-        className={`pointer-events-none absolute z-[9] h-4 w-4 shrink-0 fill-none -left-8 ${theme.strokeBase} ${theme.strokeHover} transition-all duration-[750ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] ${arrowLeftHoverClass}`}
+        className={`pointer-events-none absolute z-20 h-4 w-4 shrink-0 fill-none ${arrowLeftPos} -translate-x-8 opacity-0 ${theme.strokeBase} ${theme.strokeHover} transition-[transform,opacity,stroke] duration-[550ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/flow:translate-x-0 group-hover/flow:opacity-100`}
       />
 
       {/* Label text */}
-      <span className="relative z-[2] inline-flex max-w-full min-w-0 items-center gap-1.5 -translate-x-2.5 whitespace-nowrap transition-transform duration-[750ms] ease-out group-hover/flow:translate-x-2.5">
+      <span className="relative z-10 inline-flex max-w-full min-w-0 items-center gap-1.5 -translate-x-2.5 whitespace-nowrap transition-transform duration-[550ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/flow:translate-x-2.5">
         {label}
       </span>
 
-      {/* Expanding liquid circle fill */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute left-1/2 top-1/2 z-[0] h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 transition-all duration-[750ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover/flow:h-[420px] group-hover/flow:w-[420px] group-hover/flow:opacity-100 ${theme.circle}`}
-      />
-
-      {/* Right outgoing arrow (arr-1) */}
+      {/* Right outgoing arrow (arr-1) — transform-only slide */}
       <Icon
         aria-hidden="true"
-        className={`pointer-events-none absolute z-[9] h-4 w-4 shrink-0 fill-none ${arrowRightRestClass} ${theme.strokeBase} ${theme.strokeHover} transition-all duration-[750ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/flow:-right-8`}
+        className={`pointer-events-none absolute z-20 h-4 w-4 shrink-0 fill-none ${arrowRightPos} translate-x-0 opacity-100 ${theme.strokeBase} ${theme.strokeHover} transition-[transform,opacity,stroke] duration-[550ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/flow:translate-x-8 group-hover/flow:opacity-0`}
       />
     </>
   );

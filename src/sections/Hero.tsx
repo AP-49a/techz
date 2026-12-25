@@ -141,21 +141,21 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                     </div>
                   }
                   back={
-                    <a
-                      href="#domains"
-                      className="flex h-full w-full flex-col justify-between bg-[#FF2020] p-4 text-white"
-                    >
+                    <div className="flex h-full w-full flex-col justify-between bg-[#FF2020] p-4 text-white">
                       <span className="type-label font-semibold uppercase tracking-[0.08em] text-white/90">
                         All 07 Tracks
                       </span>
                       <span className="type-label leading-snug text-white">
                         {DOMAINS.map((d) => d.shortName).slice(0, 3).join(' · ')} +4
                       </span>
-                      <span className="type-label inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em]">
+                      <a
+                        href="#domains"
+                        className="type-label inline-flex w-fit items-center gap-1 font-semibold uppercase tracking-[0.06em] underline-offset-4 hover:underline"
+                      >
                         <span>Jump</span>
                         <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                    </a>
+                      </a>
+                    </div>
                   }
                 />
 
@@ -202,7 +202,6 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                   tiltMax={10}
                   glareOpacity={0.22}
                   ariaLabel="Flip Featured Domain IoT and Robotics card"
-                  className="backdrop-blur-xl"
                   front={
                     <div className="glass-feature flex h-full w-full flex-col justify-between rounded-[24px] p-3.5 text-left">
                       <div>

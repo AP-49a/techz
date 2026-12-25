@@ -244,6 +244,14 @@ export function FlipCard({
       return;
     }
     if (!tilt || reduce || disabled || e.pointerType === 'touch') return;
+    // Level card while hovering any embedded button/link so hit-boxes stay rock-solid
+    if (isInteractiveTarget(e.target, rootRef.current)) {
+      tiltX.set(0);
+      tiltY.set(0);
+      sheen.set(0);
+      lift.set(1);
+      return;
+    }
     const r = e.currentTarget.getBoundingClientRect();
     const px = clamp((e.clientX - r.left) / r.width, 0, 1);
     const py = clamp((e.clientY - r.top) / r.height, 0, 1);
@@ -252,6 +260,7 @@ export function FlipCard({
     gx.set(px * 100);
     gy.set(py * 100);
     sheen.set(1);
+    lift.set(hoverScale);
   };
 
   const release = (e: PointerEvent<HTMLDivElement>, cancelled: boolean) => {
