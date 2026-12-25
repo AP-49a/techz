@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react';
 import type { DomainRecord } from '../data/domains';
 
 interface DomainPreviewProps {
   domain: DomainRecord;
 }
 
-const CIRCUIT_IMG_SRC = '/images/featured-circuit.jpg';
-
 export function DomainPreview({ domain }: DomainPreviewProps) {
-  // Preload circuit board preview once so domain swaps never flash blank
-  useEffect(() => {
-    const img = new Image();
-    img.src = CIRCUIT_IMG_SRC;
-  }, []);
-
   return (
     <div className="relative h-full w-full overflow-hidden rounded-[24px] border border-[#F7F3F0]/10 bg-[#0C0B0B] isolation-isolate">
       {/* Consistent eased crimson atmospheric wash */}
@@ -87,116 +78,324 @@ function SortingBarsVisual() {
 }
 
 function CircuitBoardVisual() {
-  const [loaded, setLoaded] = useState(false);
+  const staticTraces = [
+    // Left bus -> XTAL & decoupling caps
+    'M166 96 H128 L108 76 H54',
+    'M166 108 H118 L98 96 H54',
+    'M166 120 H102 L86 136 H54',
+    'M166 132 H122 L104 156 H54',
+    'M166 144 H116 L98 176 H66',
+    // Right bus -> BME280 sensor & RF antenna
+    'M254 96 H292 L312 76 H360',
+    'M254 108 H304 L322 96 H366',
+    'M254 120 H314 L334 120 H366',
+    'M254 132 H298 L316 150 H352',
+    'M254 144 H292 L310 172 H354',
+    // Top bus -> SPI / I2C pin header
+    'M186 76 V52 L172 38 V26',
+    'M198 76 V40',
+    'M210 76 V40',
+    'M222 76 V40',
+    'M234 76 V52 L248 38 V26',
+    // Bottom bus -> UART / 3.3V regulator pads
+    'M186 164 V190 L170 206 V222',
+    'M198 164 V206',
+    'M210 164 V218',
+    'M222 164 V206',
+    'M234 164 V190 L252 206 V222',
+  ];
+
+  const animatedPulses = [
+    { d: 'M166 96 H128 L108 76 H54', delay: '0s' },
+    { d: 'M254 120 H314 L334 120 H366', delay: '0.55s' },
+    { d: 'M198 76 V40', delay: '1.1s' },
+    { d: 'M234 164 V190 L252 206 V222', delay: '1.55s' },
+    { d: 'M166 132 H122 L104 156 H54', delay: '2.05s' },
+    { d: 'M254 96 H292 L312 76 H360', delay: '2.5s' },
+  ];
+
+  const pinOffsets = [-30, -18, -6, 6, 18, 30];
+
+  const vias = [
+    { cx: 54, cy: 76, pulse: true, delay: '0.2s' },
+    { cx: 54, cy: 136, pulse: false, delay: '0s' },
+    { cx: 54, cy: 156, pulse: true, delay: '1.2s' },
+    { cx: 360, cy: 76, pulse: true, delay: '0.7s' },
+    { cx: 366, cy: 120, pulse: true, delay: '1.6s' },
+    { cx: 354, cy: 172, pulse: false, delay: '0s' },
+    { cx: 170, cy: 222, pulse: false, delay: '0s' },
+    { cx: 252, cy: 222, pulse: true, delay: '2.1s' },
+    { cx: 172, cy: 26, pulse: false, delay: '0s' },
+    { cx: 248, cy: 26, pulse: true, delay: '1.4s' },
+  ];
 
   return (
-    <div className="relative h-full w-full min-h-[220px] overflow-hidden rounded-2xl border border-[#F7F3F0]/10 bg-[#141212]">
-      <img
-        src={CIRCUIT_IMG_SRC}
-        alt="Macro close-up of a matte-black printed circuit board illuminated in scarlet light"
-        width={1000}
-        height={750}
-        decoding="sync"
-        onLoad={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition-[opacity,transform] duration-500 hover:scale-[1.03] ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-      <div className="scrim-card-bottom pointer-events-none absolute inset-0" aria-hidden="true" />
-
-      {/* Subtle sweeping crimson diagnostic scan band */}
+    <div className="relative h-full w-full min-h-[220px] overflow-hidden rounded-2xl border border-[#F7F3F0]/10 bg-[#0A0909]">
+      {/* Subtle diagnostic scan sweep */}
       <div
-        className="anim-pcb-scan pointer-events-none absolute inset-x-0 top-0 h-16"
+        className="anim-pcb-scan pointer-events-none absolute inset-x-0 top-0 h-14"
         style={{
           background:
-            'linear-gradient(180deg, rgba(255,32,32,0) 0%, rgba(255,32,32,0.16) 50%, rgba(255,32,32,0) 100%)',
-          animation: 'pcbScanLine 4.2s ease-in-out infinite',
+            'linear-gradient(180deg, rgba(255,32,32,0) 0%, rgba(255,32,32,0.14) 50%, rgba(255,32,32,0) 100%)',
+          animation: 'pcbScanLine 4.6s ease-in-out infinite',
         }}
         aria-hidden="true"
       />
 
-      {/* Animated SVG circuit traces & telemetry node pulses overlaid on the PCB */}
       <svg
-        viewBox="0 0 400 260"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        aria-hidden="true"
+        viewBox="0 0 420 250"
+        className="h-full w-full"
+        role="img"
+        aria-label="Animated matte-black printed circuit board schematic with microcontroller and glowing signal traces"
       >
-        {/* Trace paths radiating from the central microchip */}
+        <defs>
+          <pattern id="pcb-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.85" fill="rgba(247,243,240,0.08)" />
+          </pattern>
+        </defs>
+
+        {/* PCB substrate grid */}
+        <rect x="14" y="10" width="392" height="230" rx="16" fill="#0F0D0D" stroke="rgba(247,243,240,0.12)" strokeWidth="1" />
+        <rect x="14" y="10" width="392" height="230" rx="16" fill="url(#pcb-grid)" />
+
+        {/* Corner mounting holes with plated rings */}
         {[
-          { d: 'M200 130 L138 130 L108 96 L46 96', delay: '0s' },
-          { d: 'M200 130 L264 130 L294 82 L364 82', delay: '0.6s' },
-          { d: 'M200 130 L200 176 L248 212 L346 212', delay: '1.15s' },
-          { d: 'M200 130 L152 162 L92 162 L58 202', delay: '1.7s' },
-        ].map((trace, idx) => (
+          [32, 28],
+          [388, 28],
+          [32, 222],
+          [388, 222],
+        ].map(([cx, cy], idx) => (
+          <g key={idx}>
+            <circle cx={cx} cy={cy} r="7" fill="none" stroke="rgba(247,243,240,0.28)" strokeWidth="2" />
+            <circle cx={cx} cy={cy} r="3.6" fill="#050505" />
+          </g>
+        ))}
+
+        {/* Static copper traces */}
+        {staticTraces.map((d, idx) => (
+          <path
+            key={idx}
+            d={d}
+            fill="none"
+            stroke="rgba(247,243,240,0.2)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+
+        {/* Animated scarlet signal pulses traveling along exact traces */}
+        {animatedPulses.map((trace, idx) => (
           <path
             key={idx}
             d={trace.d}
             fill="none"
             stroke="#FF2020"
-            strokeWidth="2"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeDasharray="24 96"
+            strokeDasharray="20 110"
             className="anim-pcb-trace"
             style={{
-              animation: 'pcbTraceSweep 3.2s linear infinite',
+              animation: 'pcbTraceSweep 3s linear infinite',
               animationDelay: trace.delay,
-              filter: 'drop-shadow(0 0 6px rgba(255,32,32,0.85))',
+              filter: 'drop-shadow(0 0 5px rgba(255,32,32,0.85))',
             }}
           />
         ))}
 
-        {/* Pulsing pin pads / sensor nodes */}
-        {[
-          { cx: 108, cy: 96, delay: '0.2s' },
-          { cx: 294, cy: 82, delay: '0.8s' },
-          { cx: 248, cy: 212, delay: '1.3s' },
-          { cx: 92, cy: 162, delay: '1.9s' },
-        ].map((node, idx) => (
-          <g key={idx}>
-            <circle
-              cx={node.cx}
-              cy={node.cy}
-              r="7"
-              fill="none"
-              stroke="#FF2020"
-              strokeWidth="1.5"
-              className="anim-node-pulse"
-              style={{
-                transformOrigin: `${node.cx}px ${node.cy}px`,
-                animation: 'nodePulse 2.4s ease-in-out infinite',
-                animationDelay: node.delay,
-              }}
-            />
-            <circle cx={node.cx} cy={node.cy} r="2.8" fill="#FFFFFF" />
+        {/* Top 6-pin header strip */}
+        <rect x="166" y="18" width="88" height="22" rx="4" fill="#181515" stroke="rgba(247,243,240,0.2)" strokeWidth="1" />
+        {[178, 190, 202, 214, 226, 238].map((px) => (
+          <g key={px}>
+            <rect x={px - 3.5} y="25" width="7" height="7" rx="1.5" fill="rgba(247,243,240,0.3)" />
+            <circle cx={px} cy="28.5" r="1.8" fill="#050505" />
           </g>
         ))}
 
-        {/* Central chip heartbeat reticle */}
-        <circle
-          cx="200"
-          cy="130"
-          r="18"
+        {/* Left crystal oscillator (XTAL) */}
+        <rect x="34" y="98" width="26" height="36" rx="4" fill="#1C1919" stroke="rgba(247,243,240,0.34)" strokeWidth="1.2" />
+        <rect x="38" y="102" width="18" height="28" rx="2.5" fill="#121010" />
+        <text
+          x="47"
+          y="119"
+          textAnchor="middle"
+          fontSize="6.5"
+          fontFamily="ui-monospace, monospace"
+          fill="#BDB8B5"
+        >
+          XTAL
+        </text>
+
+        {/* Left SMD decoupling capacitors & TX/RX status LEDs */}
+        {[
+          { y: 68, active: true, delay: '0.2s' },
+          { y: 152, active: false, delay: '0s' },
+          { y: 168, active: true, delay: '1s' },
+        ].map((led, idx) => (
+          <g key={idx}>
+            <rect x="64" y={led.y} width="16" height="8" rx="2" fill="#1A1717" stroke="rgba(247,243,240,0.24)" strokeWidth="0.9" />
+            <circle
+              cx="72"
+              cy={led.y + 4}
+              r={led.active ? '2.4' : '1.8'}
+              fill={led.active ? '#FF2020' : '#BDB8B5'}
+              className={led.active ? 'anim-node-pulse' : undefined}
+              style={
+                led.active
+                  ? {
+                      transformOrigin: `72px ${led.y + 4}px`,
+                      animation: 'nodePulse 1.6s ease-in-out infinite',
+                      animationDelay: led.delay,
+                    }
+                  : undefined
+              }
+            />
+          </g>
+        ))}
+
+        {/* Right meandered RF PCB antenna */}
+        <path
+          d="M342 54 H368 V64 H348 V74 H374 V84 H348 V94 H374"
           fill="none"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1"
-          strokeDasharray="4 4"
+          stroke="rgba(247,243,240,0.34)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
+        <path
+          d="M342 54 H368 V64 H348 V74 H374 V84 H348 V94 H374"
+          fill="none"
+          stroke="#FF2020"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="16 90"
+          className="anim-pcb-trace"
+          style={{ animation: 'pcbTraceSweep 2.6s linear infinite' }}
+        />
+
+        {/* Right auxiliary sensor IC */}
+        <rect x="336" y="138" width="42" height="28" rx="4" fill="#181515" stroke="rgba(247,243,240,0.26)" strokeWidth="1.2" />
+        <text
+          x="357"
+          y="154.5"
+          textAnchor="middle"
+          fontSize="6.5"
+          fontFamily="ui-monospace, monospace"
+          fill="#BDB8B5"
+        >
+          SENS
+        </text>
+        <circle cx="342" cy="144" r="1.4" fill="#FF2020" />
+
+        {/* Central QFP-44 Microcontroller pins */}
+        {pinOffsets.map((off) => (
+          <g key={off}>
+            {/* Left & Right pins */}
+            <rect x="160" y={120 + off - 2} width="10" height="4" rx="1" fill="#BDB8B5" />
+            <rect x="250" y={120 + off - 2} width="10" height="4" rx="1" fill="#BDB8B5" />
+            {/* Top & Bottom pins */}
+            <rect x={210 + off - 2} y="70" width="4" height="10" rx="1" fill="#BDB8B5" />
+            <rect x={210 + off - 2} y="160" width="4" height="10" rx="1" fill="#BDB8B5" />
+          </g>
+        ))}
+
+        {/* Central MCU package */}
+        <rect
+          x="170"
+          y="80"
+          width="80"
+          height="80"
+          rx="8"
+          fill="#141212"
+          stroke="rgba(247,243,240,0.34)"
+          strokeWidth="1.5"
+        />
+        <rect
+          x="177"
+          y="87"
+          width="66"
+          height="66"
+          rx="5"
+          fill="#0B0A0A"
+          stroke="rgba(255,32,32,0.45)"
+          strokeWidth="1"
+        />
+        {/* Pin 1 orientation dot */}
         <circle
-          cx="200"
-          cy="130"
-          r="6"
+          cx="186"
+          cy="96"
+          r="2.8"
           fill="#FF2020"
           className="anim-node-pulse"
           style={{
-            transformOrigin: '200px 130px',
+            transformOrigin: '186px 96px',
             animation: 'nodePulse 1.8s ease-in-out infinite',
           }}
         />
+        <text
+          x="210"
+          y="118"
+          textAnchor="middle"
+          fontSize="11"
+          fontFamily="ui-monospace, monospace"
+          fontWeight="600"
+          letterSpacing="0.06em"
+          fill="#FFFFFF"
+        >
+          ESP32
+        </text>
+        <text
+          x="210"
+          y="132"
+          textAnchor="middle"
+          fontSize="7"
+          fontFamily="ui-monospace, monospace"
+          letterSpacing="0.1em"
+          fill="#FF2020"
+        >
+          MCU · CORE
+        </text>
+
+        {/* Plated vias & pulsing telemetry nodes */}
+        {vias.map((via, idx) => (
+          <g key={idx}>
+            {via.pulse && (
+              <circle
+                cx={via.cx}
+                cy={via.cy}
+                r="7"
+                fill="none"
+                stroke="#FF2020"
+                strokeWidth="1.3"
+                className="anim-node-pulse"
+                style={{
+                  transformOrigin: `${via.cx}px ${via.cy}px`,
+                  animation: 'nodePulse 2.4s ease-in-out infinite',
+                  animationDelay: via.delay,
+                }}
+              />
+            )}
+            <circle
+              cx={via.cx}
+              cy={via.cy}
+              r="3.2"
+              fill={via.pulse ? '#FFFFFF' : '#181515'}
+              stroke={via.pulse ? '#FF2020' : 'rgba(247,243,240,0.4)'}
+              strokeWidth="1.2"
+            />
+          </g>
+        ))}
+
+        {/* Bottom UART pad strip */}
+        {[178, 194, 210, 226, 242].map((px) => (
+          <rect key={px} x={px - 4} y="218" width="8" height="10" rx="2" fill="rgba(247,243,240,0.22)" />
+        ))}
       </svg>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#050505]/82 px-3 py-1 font-mono num-code type-label text-white backdrop-blur-sm">
+      {/* Badges matching domain preview style */}
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#050505]/85 px-3 py-1 font-mono num-code type-label text-white backdrop-blur-sm">
         <span
           className="anim-node-pulse h-1.5 w-1.5 rounded-full bg-[#FF2020]"
           style={{ animation: 'nodePulse 1.6s ease-in-out infinite' }}
@@ -205,7 +404,7 @@ function CircuitBoardVisual() {
         <span>GPIO · I2C · SPI · MQTT</span>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-[#F7F3F0]/14 bg-[#050505]/82 px-2.5 py-1 font-mono num-code type-label text-[#BDB8B5] backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-[#F7F3F0]/14 bg-[#050505]/85 px-2.5 py-1 font-mono num-code type-label text-[#BDB8B5] backdrop-blur-sm">
         3.3V
       </div>
     </div>

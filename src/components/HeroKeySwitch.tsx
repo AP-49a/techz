@@ -1006,9 +1006,7 @@ export function HeroKeySwitch({
     const startTime = lastTime;
 
     const animate = (now: number) => {
-      // Render frame 1 synchronously before rAF so the keycap appears immediately on mount
-    renderer.render(scene, camera);
-    rafId = requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
       if (!stateRef.current.inView) return;
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
