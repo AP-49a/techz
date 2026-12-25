@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { DOMAIN_BY_ID } from '../data/domains';
 import { getAcademicYears, TEAM_MEMBERS, type TeamGroup, type TeamMember } from '../data/team';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlowButton } from '../components/ui/flow-button';
 import { useRevealRef } from '../hooks/useMotion';
 
 const GROUP_META: Record<TeamGroup, { label: string; description: string }> = {
@@ -156,15 +156,15 @@ export function Team() {
                           </div>
 
                           {member.profileUrl && (
-                            <a
+                            <FlowButton
                               href={member.profileUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="type-label inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start rounded-full border border-[#F7F3F0]/16 px-4 font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505] sm:self-center"
-                            >
-                              <span>{member.profileLabel ?? 'Profile'}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-                            </a>
+                              variant="outline"
+                              icon="up-right"
+                              external
+                              compact
+                              text={member.profileLabel ?? 'Profile'}
+                              className="self-start sm:self-center"
+                            />
                           )}
                         </div>
                       ))}

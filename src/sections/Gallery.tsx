@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { Lightbox } from '../components/Lightbox';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlowButton } from '../components/ui/flow-button';
 import { useRevealRef } from '../hooks/useMotion';
 
 const INITIAL_COUNT = 6;
@@ -101,23 +101,17 @@ export function Gallery() {
 
               {hasMore && (
                 <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
+                  <FlowButton
                     onClick={() => setShowAll((prev) => !prev)}
-                    aria-expanded={showAll}
-                    className="type-label inline-flex min-h-[46px] items-center gap-2.5 rounded-full border border-[#F7F3F0]/24 bg-[#141212] px-6 font-semibold uppercase tracking-[0.08em] text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505] cursor-pointer"
-                  >
-                    <span className="num-code">
-                      {showAll
+                    ariaExpanded={showAll}
+                    variant="outline"
+                    icon={showAll ? 'chevron-up' : 'down'}
+                    text={
+                      showAll
                         ? 'Show Fewer Photos'
-                        : `Load More (${GALLERY_ITEMS.length - INITIAL_COUNT} more)`}
-                    </span>
-                    {showAll ? (
-                      <ChevronUp className="h-4 w-4 shrink-0" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0" />
-                    )}
-                  </button>
+                        : `Load More (${GALLERY_ITEMS.length - INITIAL_COUNT} more)`
+                    }
+                  />
                 </div>
               )}
             </>

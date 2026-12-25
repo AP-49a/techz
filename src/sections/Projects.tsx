@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { DOMAIN_BY_ID } from '../data/domains';
 import { PROJECTS } from '../data/projects';
 import { MiddleTruncate } from '../components/MiddleTruncate';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlowButton } from '../components/ui/flow-button';
 import { useRevealRef } from '../hooks/useMotion';
 
 const INITIAL_COUNT = 3;
@@ -110,29 +110,29 @@ export function Projects() {
                       {(project.repoUrl || project.demoUrl) && (
                         <div className="mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-[#F7F3F0]/10 pt-4">
                           {project.repoUrl && (
-                            <a
+                            <FlowButton
                               href={project.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="type-label inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-full border border-[#F7F3F0]/22 px-4 font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505]"
+                              variant="outline"
+                              icon="up-right"
+                              external
+                              compact
+                              className="max-w-full"
                             >
                               <MiddleTruncate
                                 text={project.repoUrl.replace(/^https?:\/\//, '')}
                                 tailLength={12}
                               />
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-                            </a>
+                            </FlowButton>
                           )}
                           {project.demoUrl && (
-                            <a
+                            <FlowButton
                               href={project.demoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="on-scarlet type-label inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FF2020] px-4 font-semibold text-white whitespace-nowrap shadow-[0_8px_22px_rgba(120,6,6,0.42)] transition-colors hover:bg-[#ff3636]"
-                            >
-                              <span>Live Demo</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-                            </a>
+                              variant="scarlet"
+                              icon="up-right"
+                              external
+                              compact
+                              text="Live Demo"
+                            />
                           )}
                         </div>
                       )}
@@ -143,23 +143,17 @@ export function Projects() {
 
               {hasMore && (
                 <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
+                  <FlowButton
                     onClick={() => setShowAll((prev) => !prev)}
-                    aria-expanded={showAll}
-                    className="type-label inline-flex min-h-[46px] items-center gap-2.5 rounded-full border border-[#F7F3F0]/24 bg-[#141212] px-6 font-semibold uppercase tracking-[0.08em] text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505] cursor-pointer"
-                  >
-                    <span className="num-code">
-                      {showAll
+                    ariaExpanded={showAll}
+                    variant="outline"
+                    icon={showAll ? 'chevron-up' : 'down'}
+                    text={
+                      showAll
                         ? 'Show Fewer Projects'
-                        : `Show More (${PROJECTS.length - INITIAL_COUNT} more)`}
-                    </span>
-                    {showAll ? (
-                      <ChevronUp className="h-4 w-4 shrink-0" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0" />
-                    )}
-                  </button>
+                        : `Show More (${PROJECTS.length - INITIAL_COUNT} more)`
+                    }
+                  />
                 </div>
               )}
             </>

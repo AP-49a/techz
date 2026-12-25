@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { NAV_ITEMS } from '../data/links';
+import { FlowButton } from './ui/flow-button';
 
 interface HeaderProps {
   activeSection: string;
@@ -83,18 +84,14 @@ export function Header({ activeSection }: HeaderProps) {
 
         {/* Right: Join Us CTA + Mobile Menu Toggle */}
         <div className="flex shrink-0 items-center gap-2">
-          <a
+          <FlowButton
             href="#join"
-            className="on-scarlet group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF2020] pl-3.5 pr-1.5 py-1.5 type-label font-semibold uppercase tracking-[0.04em] text-white whitespace-nowrap shadow-[0_10px_28px_rgba(120,6,6,0.48)] transition-[background-color] duration-200 hover:bg-[#ff3636] sm:gap-2.5 sm:pl-4"
-          >
-            <span className="whitespace-nowrap">Join Us</span>
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            >
-              <ArrowUpRight className="h-4 w-4 stroke-[2.25]" />
-            </span>
-          </a>
+            variant="scarlet"
+            icon="up-right"
+            compact
+            text="Join Us"
+            className="px-6 sm:px-8"
+          />
 
           <button
             type="button"

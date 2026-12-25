@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { TECH_STRIP_ITEMS } from '../data/domains';
 import { ActionPill } from '../components/ActionPill';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlowButton } from '../components/ui/flow-button';
 import { usePrefersReducedMotion } from '../hooks/useMotion';
 
 const HeroKeySwitch = lazy(() => import('../components/HeroKeySwitch'));
@@ -195,15 +196,14 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                   </p>
                 </div>
 
-                <div className="mt-3.5 flex min-h-[44px] w-full items-center justify-between rounded-full bg-[#FF2020] pl-4 pr-1.5 py-1.5 type-label font-semibold uppercase tracking-[0.06em] text-white whitespace-nowrap shadow-[0_10px_26px_rgba(110,6,6,0.48)] transition-colors duration-200 group-hover:bg-[#ff3636]">
-                  <span>Open Domain</span>
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#050505] transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  >
-                    <ArrowRight className="h-4 w-4 stroke-[2.25]" />
-                  </span>
-                </div>
+                <FlowButton
+                  as="span"
+                  useParentGroup
+                  variant="scarlet"
+                  icon="right"
+                  text="Open Domain"
+                  className="mt-3.5 w-full"
+                />
               </button>
 
               <div className="type-label hidden items-center gap-2 uppercase tracking-[0.12em] text-[#ECE6E3]/70 whitespace-nowrap lg:flex">

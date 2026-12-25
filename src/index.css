@@ -336,15 +336,140 @@ samp,
   }
 }
 
+@keyframes pcbTraceSweep {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+
+@keyframes pcbScanLine {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(320%);
+    opacity: 0;
+  }
+}
+
+@keyframes phoneFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes phoneTabSlide {
+  0%, 28% {
+    transform: translate3d(0, 0, 0);
+  }
+  34%, 62% {
+    transform: translate3d(34px, 0, 0);
+  }
+  68%, 94% {
+    transform: translate3d(68px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tapRipple {
+  0%, 100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.8;
+  }
+  52% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes uiCardPulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes webCursorBlink {
+  0%, 48% {
+    opacity: 1;
+  }
+  52%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes webProgressSlide {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  55%, 100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+@keyframes webCardHighlight {
+  0%, 28% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0);
+  }
+  34%, 100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .anim-sort-bar,
-.anim-node-pulse {
+.anim-node-pulse,
+.anim-pcb-scan,
+.anim-phone-float,
+.anim-phone-tab,
+.anim-tap-ripple,
+.anim-ui-card,
+.anim-web-progress,
+.anim-web-card {
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-sort-bar,
   .anim-node-pulse,
-  .anim-signal-flow {
+  .anim-signal-flow,
+  .anim-pcb-trace,
+  .anim-pcb-scan,
+  .anim-phone-float,
+  .anim-phone-tab,
+  .anim-tap-ripple,
+  .anim-ui-card,
+  .anim-web-cursor,
+  .anim-web-progress,
+  .anim-web-card {
     animation: none !important;
     will-change: auto;
   }

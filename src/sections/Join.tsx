@@ -1,7 +1,8 @@
-import { ArrowUp, ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { ActionPill } from '../components/ActionPill';
 import { MiddleTruncate } from '../components/MiddleTruncate';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlowButton } from '../components/ui/flow-button';
 import { CLUB_LINKS } from '../data/links';
 import { useRevealRef } from '../hooks/useMotion';
 
@@ -55,13 +56,15 @@ export function Join() {
                   )}
 
                   {CLUB_LINKS.officialEmail && (
-                    <a
+                    <FlowButton
                       href={`mailto:${CLUB_LINKS.officialEmail}`}
-                      className="type-label inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full border border-[#F7F3F0]/24 bg-[#141212] px-5 font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505]"
+                      variant="outline"
+                      icon="up-right"
+                      className="max-w-full"
                     >
-                      <Mail className="h-4 w-4 shrink-0 text-[#FF2020]" aria-hidden="true" />
+                      <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <MiddleTruncate text={CLUB_LINKS.officialEmail} tailLength={14} />
-                    </a>
+                    </FlowButton>
                   )}
 
                   {CLUB_LINKS.rcciitWebsiteUrl && (
@@ -138,13 +141,14 @@ export function Join() {
               <span>{CLUB_LINKS.developerCredits}</span>
             </div>
 
-            <a
+            <FlowButton
               href="#home"
-              className="type-label inline-flex min-h-[44px] w-fit shrink-0 items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#141212] px-4 font-semibold uppercase tracking-[0.08em] text-white whitespace-nowrap transition-colors hover:border-white hover:bg-white hover:text-[#050505]"
-            >
-              <span>Back to Top</span>
-              <ArrowUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
+              variant="outline"
+              icon="up"
+              compact
+              text="Back to Top"
+              className="w-fit"
+            />
           </footer>
         </div>
       </div>

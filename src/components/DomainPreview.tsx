@@ -98,14 +98,115 @@ function CircuitBoardVisual() {
         height={750}
         decoding="sync"
         onLoad={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition-[opacity,transform] duration-300 hover:scale-[1.03] ${
+        className={`h-full w-full object-cover transition-[opacity,transform] duration-500 hover:scale-[1.03] ${
           loaded ? 'opacity-100' : 'opacity-0'
         }`}
       />
       <div className="scrim-card-bottom pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#050505]/80 px-3 py-1 font-mono num-code type-label text-white backdrop-blur-sm">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
+
+      {/* Subtle sweeping crimson diagnostic scan band */}
+      <div
+        className="anim-pcb-scan pointer-events-none absolute inset-x-0 top-0 h-16"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(255,32,32,0) 0%, rgba(255,32,32,0.16) 50%, rgba(255,32,32,0) 100%)',
+          animation: 'pcbScanLine 4.2s ease-in-out infinite',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Animated SVG circuit traces & telemetry node pulses overlaid on the PCB */}
+      <svg
+        viewBox="0 0 400 260"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        {/* Trace paths radiating from the central microchip */}
+        {[
+          { d: 'M200 130 L138 130 L108 96 L46 96', delay: '0s' },
+          { d: 'M200 130 L264 130 L294 82 L364 82', delay: '0.6s' },
+          { d: 'M200 130 L200 176 L248 212 L346 212', delay: '1.15s' },
+          { d: 'M200 130 L152 162 L92 162 L58 202', delay: '1.7s' },
+        ].map((trace, idx) => (
+          <path
+            key={idx}
+            d={trace.d}
+            fill="none"
+            stroke="#FF2020"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="24 96"
+            className="anim-pcb-trace"
+            style={{
+              animation: 'pcbTraceSweep 3.2s linear infinite',
+              animationDelay: trace.delay,
+              filter: 'drop-shadow(0 0 6px rgba(255,32,32,0.85))',
+            }}
+          />
+        ))}
+
+        {/* Pulsing pin pads / sensor nodes */}
+        {[
+          { cx: 108, cy: 96, delay: '0.2s' },
+          { cx: 294, cy: 82, delay: '0.8s' },
+          { cx: 248, cy: 212, delay: '1.3s' },
+          { cx: 92, cy: 162, delay: '1.9s' },
+        ].map((node, idx) => (
+          <g key={idx}>
+            <circle
+              cx={node.cx}
+              cy={node.cy}
+              r="7"
+              fill="none"
+              stroke="#FF2020"
+              strokeWidth="1.5"
+              className="anim-node-pulse"
+              style={{
+                transformOrigin: `${node.cx}px ${node.cy}px`,
+                animation: 'nodePulse 2.4s ease-in-out infinite',
+                animationDelay: node.delay,
+              }}
+            />
+            <circle cx={node.cx} cy={node.cy} r="2.8" fill="#FFFFFF" />
+          </g>
+        ))}
+
+        {/* Central chip heartbeat reticle */}
+        <circle
+          cx="200"
+          cy="130"
+          r="18"
+          fill="none"
+          stroke="rgba(255,255,255,0.45)"
+          strokeWidth="1"
+          strokeDasharray="4 4"
+        />
+        <circle
+          cx="200"
+          cy="130"
+          r="6"
+          fill="#FF2020"
+          className="anim-node-pulse"
+          style={{
+            transformOrigin: '200px 130px',
+            animation: 'nodePulse 1.8s ease-in-out infinite',
+          }}
+        />
+      </svg>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full border border-[#F7F3F0]/16 bg-[#050505]/82 px-3 py-1 font-mono num-code type-label text-white backdrop-blur-sm">
+        <span
+          className="anim-node-pulse h-1.5 w-1.5 rounded-full bg-[#FF2020]"
+          style={{ animation: 'nodePulse 1.6s ease-in-out infinite' }}
+          aria-hidden="true"
+        />
         <span>GPIO · I2C · SPI · MQTT</span>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-[#F7F3F0]/14 bg-[#050505]/82 px-2.5 py-1 font-mono num-code type-label text-[#BDB8B5] backdrop-blur-sm">
+        3.3V
       </div>
     </div>
   );
@@ -328,35 +429,94 @@ function NeuralNetworkVisual() {
 function PhoneInterfaceVisual() {
   return (
     <div className="relative flex items-center justify-center">
-      <div className="w-[156px] rounded-[28px] border border-[#F7F3F0]/22 bg-[#0C0B0B] p-2.5 shadow-[0_24px_56px_rgba(24,8,8,0.62)]">
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#F7F3F0]/22" />
+      {/* Subtle floating red glow halo behind the phone */}
+      <div
+        className="anim-node-pulse pointer-events-none absolute h-44 w-44 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,32,32,0.28) 0%, rgba(139,0,0,0.08) 48%, rgba(5,5,5,0) 72%)',
+          animation: 'nodePulse 3.6s ease-in-out infinite',
+        }}
+        aria-hidden="true"
+      />
+
+      <div
+        className="anim-phone-float relative w-[160px] rounded-[28px] border border-[#F7F3F0]/22 bg-[#0C0B0B] p-2.5 shadow-[0_24px_56px_rgba(24,8,8,0.62)]"
+        style={{ animation: 'phoneFloat 4.2s ease-in-out infinite' }}
+      >
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#F7F3F0]/24" />
         <div className="space-y-2.5 rounded-[20px] bg-[#141212] p-3">
+          {/* Header with live pulsing avatar dot */}
           <div className="flex items-center justify-between">
-            <span className="h-2.5 w-12 rounded-full bg-white/80" />
-            <span className="h-4 w-4 rounded-full bg-[#FF2020]" />
+            <span className="h-2.5 w-12 rounded-full bg-white/85" />
+            <span className="relative flex h-4 w-4 items-center justify-center">
+              <span
+                className="anim-tap-ripple absolute inset-0 rounded-full bg-[#FF2020]/60"
+                style={{ animation: 'tapRipple 2.8s ease-out infinite' }}
+                aria-hidden="true"
+              />
+              <span className="relative h-3.5 w-3.5 rounded-full bg-[#FF2020]" />
+            </span>
           </div>
+
+          {/* Animated gradient hero widget card with tap ripple */}
           <div
-            className="flex h-16 flex-col justify-end rounded-xl p-2.5"
+            className="relative flex h-16 flex-col justify-end overflow-hidden rounded-xl p-2.5"
             style={{
               background:
                 'linear-gradient(135deg, #FF2020 0%, #D41616 42%, #8B0000 100%)',
             }}
           >
-            <span className="h-2 w-14 rounded-full bg-white/90" />
-            <span className="mt-1 h-1.5 w-9 rounded-full bg-white/60" />
+            <span
+              className="anim-web-progress pointer-events-none absolute inset-y-0 left-0 w-10"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%)',
+                animation: 'webProgressSlide 3.4s ease-in-out infinite',
+              }}
+              aria-hidden="true"
+            />
+            <span className="relative h-2 w-14 rounded-full bg-white/92" />
+            <span className="relative mt-1 h-1.5 w-9 rounded-full bg-white/65" />
           </div>
+
+          {/* Two alternating interactive widget tiles */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="flex h-11 items-end rounded-xl bg-white p-2">
+            <div
+              className="anim-ui-card relative flex h-11 items-end overflow-hidden rounded-xl bg-white p-2"
+              style={{ animation: 'uiCardPulse 2.8s ease-in-out infinite' }}
+            >
+              <span
+                className="anim-tap-ripple pointer-events-none absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FF2020]"
+                style={{
+                  animation: 'tapRipple 3.2s ease-out infinite',
+                  animationDelay: '0.6s',
+                }}
+                aria-hidden="true"
+              />
               <span className="h-1.5 w-8 rounded-full bg-[#050505]" />
             </div>
-            <div className="flex h-11 items-end rounded-xl border border-[#F7F3F0]/14 bg-[#0C0B0B] p-2">
+            <div
+              className="anim-ui-card flex h-11 items-end rounded-xl border border-[#F7F3F0]/14 bg-[#0C0B0B] p-2"
+              style={{
+                animation: 'uiCardPulse 2.8s ease-in-out infinite',
+                animationDelay: '1.4s',
+              }}
+            >
               <span className="h-1.5 w-8 rounded-full bg-[#BDB8B5]" />
             </div>
           </div>
-          <div className="flex h-7 items-center justify-around rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-3">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/40" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/40" />
+
+          {/* Bottom tab bar with smooth sliding active indicator */}
+          <div className="relative flex h-7 items-center justify-between rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-4">
+            <span
+              className="anim-phone-tab absolute left-[13px] h-4 w-4 rounded-full bg-[#FF2020]/25"
+              style={{ animation: 'phoneTabSlide 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite' }}
+              aria-hidden="true"
+            />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/55" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-[#F7F3F0]/55" />
           </div>
         </div>
       </div>
@@ -367,47 +527,116 @@ function PhoneInterfaceVisual() {
 function BrowserPreviewVisual() {
   return (
     <div className="w-full max-w-[390px] overflow-hidden rounded-2xl border border-[#F7F3F0]/18 bg-[#0C0B0B] shadow-[0_24px_56px_rgba(24,8,8,0.62)]">
-      <div className="flex items-center justify-between border-b border-[#F7F3F0]/10 bg-[#141212] px-4 py-2.5">
+      {/* Window chrome + live loading bar */}
+      <div className="relative flex items-center justify-between border-b border-[#F7F3F0]/10 bg-[#141212] px-4 py-2.5">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#FF2020]" />
+          <span
+            className="anim-node-pulse h-2.5 w-2.5 rounded-full bg-[#FF2020]"
+            style={{ animation: 'nodePulse 2s ease-in-out infinite' }}
+          />
           <span className="h-2.5 w-2.5 rounded-full bg-[#F7F3F0]/28" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#F7F3F0]/28" />
         </div>
-        <div className="flex h-5 items-center rounded-full bg-[#050505] px-3 font-mono num-code type-label text-[#BDB8B5]">
-          rcctechz.local
+        <div className="flex h-5 items-center gap-0.5 rounded-full bg-[#050505] px-3 font-mono num-code type-label text-[#BDB8B5]">
+          <span>rcctechz.local</span>
+          <span
+            className="anim-web-cursor inline-block h-3 w-[1.5px] bg-[#FF2020]"
+            style={{ animation: 'webCursorBlink 1.1s steps(1) infinite' }}
+            aria-hidden="true"
+          />
         </div>
         <div className="w-6" />
+        {/* Thin crimson progress sweep along chrome border */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden bg-transparent">
+          <div
+            className="anim-web-progress h-full w-24"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(255,32,32,0) 0%, #FF2020 55%, rgba(255,32,32,0) 100%)',
+              animation: 'webProgressSlide 3s cubic-bezier(0.22, 1, 0.36, 1) infinite',
+            }}
+            aria-hidden="true"
+          />
+        </div>
       </div>
+
       <div className="space-y-3 p-4">
+        {/* Mini navbar */}
         <div className="flex items-center justify-between">
           <div className="h-3 w-16 rounded-full bg-white/85" />
           <div className="flex gap-1.5">
             <div className="h-3 w-8 rounded-full bg-[#F7F3F0]/20" />
             <div className="h-3 w-8 rounded-full bg-[#F7F3F0]/20" />
-            <div className="h-3 w-10 rounded-full bg-[#FF2020]" />
+            <div
+              className="anim-ui-card h-3 w-10 rounded-full bg-[#FF2020]"
+              style={{ animation: 'uiCardPulse 2.4s ease-in-out infinite' }}
+            />
           </div>
         </div>
+
+        {/* Hero grid */}
         <div className="grid grid-cols-12 gap-2.5">
           <div
-            className="col-span-7 rounded-xl border border-[#F7F3F0]/10 p-3"
+            className="relative col-span-7 overflow-hidden rounded-xl border border-[#F7F3F0]/10 p-3"
             style={{
               background:
                 'linear-gradient(135deg, #240A0A 0%, #140808 55%, #0C0B0B 100%)',
             }}
           >
             <div className="h-2.5 w-24 rounded-full bg-white" />
-            <div className="mt-2 h-2.5 w-16 rounded-full bg-[#FF2020]" />
-            <div className="mt-4 h-5 w-16 rounded-full bg-white" />
+            <div
+              className="anim-ui-card mt-2 h-2.5 w-16 rounded-full bg-[#FF2020]"
+              style={{
+                animation: 'uiCardPulse 2.2s ease-in-out infinite',
+                animationDelay: '0.35s',
+              }}
+            />
+            <div className="relative mt-4 h-5 w-16 overflow-hidden rounded-full bg-white">
+              <span
+                className="anim-web-progress pointer-events-none absolute inset-y-0 left-0 w-7"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255,32,32,0) 0%, rgba(255,32,32,0.32) 50%, rgba(255,32,32,0) 100%)',
+                  animation: 'webProgressSlide 3.2s ease-in-out infinite',
+                  animationDelay: '0.8s',
+                }}
+                aria-hidden="true"
+              />
+            </div>
           </div>
+
           <div className="col-span-5 flex flex-col justify-between rounded-xl bg-white p-3">
             <div className="h-2 w-10 rounded-full bg-[#050505]/70" />
-            <div className="h-5 w-full rounded-full bg-[#FF2020]" />
+            <div className="relative h-5 w-full overflow-hidden rounded-full bg-[#FF2020]">
+              <span
+                className="anim-web-progress pointer-events-none absolute inset-y-0 left-0 w-10"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%)',
+                  animation: 'webProgressSlide 3.2s ease-in-out infinite',
+                  animationDelay: '0.2s',
+                }}
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </div>
+
+        {/* Sequential spotlight across the three layout cards */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="h-12 rounded-xl border border-[#F7F3F0]/10 bg-[#141212]" />
-          <div className="h-12 rounded-xl border border-[#F7F3F0]/10 bg-[#141212]" />
-          <div className="h-12 rounded-xl border border-[#FF2020]/50 bg-[#1E0808]" />
+          {[0, 1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="anim-web-card h-12 rounded-xl border border-[#FF2020]/55 bg-[#1C1212] p-2"
+              style={{
+                animation: 'webCardHighlight 3.6s ease-in-out infinite',
+                animationDelay: `${idx * 1.2}s`,
+              }}
+            >
+              <div className="h-1.5 w-8 rounded-full bg-white/75" />
+              <div className="mt-1.5 h-1.5 w-5 rounded-full bg-[#FF2020]" />
+            </div>
+          ))}
         </div>
       </div>
     </div>
