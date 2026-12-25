@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { Lightbox } from '../components/Lightbox';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlipCard } from '../components/ui/FlipCard';
 import { FlowButton } from '../components/ui/flow-button';
 import { useRevealRef } from '../hooks/useMotion';
 
@@ -48,45 +49,112 @@ export function Gallery() {
           </div>
 
           {GALLERY_ITEMS.length === 0 ? (
-            <div className="mt-10 rounded-[26px] border border-[#F7F3F0]/10 bg-[#141212] p-7 sm:p-9 lg:mt-14">
-              <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
-                Status · Archive Pending
-              </span>
-              <h3 className="type-heading mt-2 font-medium text-white">
-                Approved event photography coming soon
-              </h3>
-              <p className="type-body mt-2 max-w-xl text-[#BDB8B5]">
-                Verified photographs from workshops, hardware builds, talks, and hackathons with
-                event captions will appear in this gallery once approved.
-              </p>
+            <div className="mt-10 lg:mt-14">
+              <FlipCard
+                width="100%"
+                height={196}
+                radius={26}
+                background="#141212"
+                color="#F7F3F0"
+                shadowColor="#280606"
+                shadowOpacity={0.38}
+                tiltMax={5}
+                glareOpacity={0.14}
+                ariaLabel="Flip Gallery archive status card"
+                front={
+                  <div className="flex h-full w-full flex-col justify-between p-6 sm:p-9">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                          Status · Archive Pending
+                        </span>
+                        <span className="font-mono num-code type-label text-[#9A9390]">Flip</span>
+                      </div>
+                      <h3 className="type-heading mt-2 font-medium text-white">
+                        Approved event photography coming soon
+                      </h3>
+                      <p className="type-body mt-2 max-w-xl text-[#BDB8B5]">
+                        Verified photographs from workshops, hardware builds, talks, and hackathons
+                        with event captions will appear in this gallery once approved.
+                      </p>
+                    </div>
+                  </div>
+                }
+                back={
+                  <div className="flex h-full w-full flex-col justify-between bg-[#1B0D0D] p-6 sm:p-9">
+                    <div>
+                      <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                        Interactive Viewer
+                      </span>
+                      <p className="type-body mt-2 max-w-2xl text-[#ECE6E3]">
+                        Each photograph flips for its event context and opens in an accessible
+                        full-screen lightbox supporting Escape, arrow-key navigation, and focus
+                        return.
+                      </p>
+                    </div>
+                    <span className="type-label text-[#BDB8B5]">
+                      Approved club imagery only.
+                    </span>
+                  </div>
+                }
+              />
             </div>
           ) : (
             <>
               <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
                 {visibleItems.map((item, idx) => (
-                  <figure key={item.id} className="group min-w-0">
-                    <button
-                      ref={(el) => {
-                        triggerRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      aria-label={`Open photo: ${item.caption}`}
-                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-[20px] border border-[#F7F3F0]/10 bg-[#141212] text-left transition-colors hover:border-[#FF2020]/70 cursor-pointer"
-                    >
-                      <img
-                        src={item.src}
-                        alt={item.alt}
-                        width={item.width}
-                        height={item.height}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                      />
-                      <div
-                        className="scrim-card-bottom pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                        aria-hidden="true"
-                      />
-                    </button>
+                  <figure key={item.id} className="min-w-0">
+                    <FlipCard
+                      width="100%"
+                      height={240}
+                      radius={20}
+                      background="#141212"
+                      color="#F7F3F0"
+                      shadowColor="#280606"
+                      shadowOpacity={0.38}
+                      tiltMax={9}
+                      glareOpacity={0.18}
+                      ariaLabel={`Flip photo card: ${item.caption}`}
+                      front={
+                        <div className="relative h-full w-full overflow-hidden rounded-[20px]">
+                          <img
+                            src={item.src}
+                            alt={item.alt}
+                            width={item.width}
+                            height={item.height}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                          <div
+                            className="scrim-card-bottom pointer-events-none absolute inset-0"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono num-code type-label absolute right-3 top-3 rounded-full bg-[#050505]/75 px-2.5 py-0.5 text-[#BDB8B5]">
+                            Flip
+                          </span>
+                        </div>
+                      }
+                      back={
+                        <div className="flex h-full w-full flex-col justify-between bg-[#1B0D0D] p-5">
+                          <div>
+                            <span className="font-mono num-code type-label uppercase tracking-[0.08em] text-[#FF2020]">
+                              {item.eventLabel ?? 'RCCTechz Archive'}
+                            </span>
+                            <p className="type-body mt-2 text-[#ECE6E3]">{item.caption}</p>
+                          </div>
+                          <button
+                            ref={(el) => {
+                              triggerRefs.current[idx] = el;
+                            }}
+                            type="button"
+                            onClick={() => setLightboxIndex(idx)}
+                            className="type-label inline-flex min-h-[44px] w-fit items-center rounded-full border border-[#F7F3F0]/28 bg-[#050505] px-4 font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:border-[#FF2020] hover:bg-[#FF2020] cursor-pointer"
+                          >
+                            View Full Photo
+                          </button>
+                        </div>
+                      }
+                    />
                     <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 px-1">
                       <span className="type-label text-[#BDB8B5]">{item.caption}</span>
                       {item.eventLabel && (

@@ -5,6 +5,7 @@ import { EVENTS, isPastEvent } from '../data/events';
 import { PROJECTS } from '../data/projects';
 import { DomainPreview } from '../components/DomainPreview';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlipCard } from '../components/ui/FlipCard';
 import { useRevealRef } from '../hooks/useMotion';
 
 interface DomainsProps {
@@ -144,74 +145,125 @@ export function Domains({ selectedDomainId, onSelectDomain }: DomainsProps) {
                 <DomainPreview domain={previewDomain} />
               </div>
 
-              <div
-                id={`panel-${activeDomain.id}`}
-                role="tabpanel"
-                aria-labelledby={`tab-${activeDomain.id}`}
-                className="rounded-[24px] border border-[#F7F3F0]/10 bg-[#141212] p-7"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono num-code type-label uppercase tracking-[0.1em] text-[#FF2020]">
-                    Domain {activeDomain.number} · Selected
-                  </span>
-                  {hoveredDomainId && hoveredDomainId !== selectedDomainId && (
-                    <span className="type-label uppercase tracking-[0.08em] text-[#BDB8B5]">
-                      Previewing {previewDomain.shortName}
-                    </span>
-                  )}
-                </div>
+              <div id={`panel-${activeDomain.id}`} role="tabpanel" aria-labelledby={`tab-${activeDomain.id}`}>
+                <FlipCard
+                  key={activeDomain.id}
+                  width="100%"
+                  height={286}
+                  radius={24}
+                  background="#141212"
+                  color="#F7F3F0"
+                  shadowColor="#280606"
+                  shadowOpacity={0.4}
+                  tiltMax={7}
+                  glareOpacity={0.14}
+                  ariaLabel={`Flip ${activeDomain.name} details card`}
+                  front={
+                    <div className="flex h-full w-full flex-col justify-between p-7">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="font-mono num-code type-label uppercase tracking-[0.1em] text-[#FF2020]">
+                            Domain {activeDomain.number} · Selected
+                          </span>
+                          <span className="type-label font-mono num-code uppercase tracking-[0.08em] text-[#BDB8B5]">
+                            {hoveredDomainId && hoveredDomainId !== selectedDomainId
+                              ? `Previewing ${previewDomain.shortName}`
+                              : 'Flip for tracks'}
+                          </span>
+                        </div>
 
-                <h3 className="type-heading mt-2 font-medium text-white">{activeDomain.name}</h3>
+                        <h3 className="type-heading mt-2 font-medium text-white">
+                          {activeDomain.name}
+                        </h3>
 
-                <p className="type-body mt-3 text-[#BDB8B5]">{activeDomain.description}</p>
+                        <p className="type-body mt-2.5 text-[#BDB8B5]">
+                          {activeDomain.description}
+                        </p>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {activeDomain.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="type-label rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-3 py-1 text-[#ECE6E3] whitespace-nowrap"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {activeDomain.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className="type-label rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-3 py-1 text-[#ECE6E3] whitespace-nowrap"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
 
-                {(() => {
-                  const { projectCount, eventCount, upcomingCount } = getDomainCounts(
-                    activeDomain.id,
-                  );
-                  return (
-                    <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-[#F7F3F0]/10 pt-5 type-label">
-                      <a
-                        href="#events"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-white whitespace-nowrap transition-colors hover:text-[#FF2020]"
-                      >
-                        <span className="num-code">
-                          {eventCount > 0
-                            ? upcomingCount > 0
-                              ? `${upcomingCount} upcoming · ${eventCount} event${eventCount === 1 ? '' : 's'}`
-                              : `${eventCount} past event${eventCount === 1 ? '' : 's'}`
-                            : 'View Events'}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                      <span className="text-[#F7F3F0]/20" aria-hidden="true">
-                        |
-                      </span>
-                      <a
-                        href="#projects"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-white whitespace-nowrap transition-colors hover:text-[#FF2020]"
-                      >
-                        <span className="num-code">
-                          {projectCount > 0
-                            ? `${projectCount} student project${projectCount === 1 ? '' : 's'}`
-                            : 'View Projects'}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
+                      {(() => {
+                        const { projectCount, eventCount, upcomingCount } = getDomainCounts(
+                          activeDomain.id,
+                        );
+                        return (
+                          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#F7F3F0]/10 pt-3.5 type-label">
+                            <a
+                              href="#events"
+                              className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-white whitespace-nowrap transition-colors hover:text-[#FF2020]"
+                            >
+                              <span className="num-code">
+                                {eventCount > 0
+                                  ? upcomingCount > 0
+                                    ? `${upcomingCount} upcoming · ${eventCount} event${eventCount === 1 ? '' : 's'}`
+                                    : `${eventCount} past event${eventCount === 1 ? '' : 's'}`
+                                  : 'View Events'}
+                              </span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                            <span className="text-[#F7F3F0]/20" aria-hidden="true">
+                              |
+                            </span>
+                            <a
+                              href="#projects"
+                              className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-white whitespace-nowrap transition-colors hover:text-[#FF2020]"
+                            >
+                              <span className="num-code">
+                                {projectCount > 0
+                                  ? `${projectCount} student project${projectCount === 1 ? '' : 's'}`
+                                  : 'View Projects'}
+                              </span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                        );
+                      })()}
                     </div>
-                  );
-                })()}
+                  }
+                  back={
+                    <div className="flex h-full w-full flex-col justify-between bg-[#1B0D0D] p-7">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono num-code type-label uppercase tracking-[0.1em] text-[#FF2020]">
+                            Focus Tracks · {activeDomain.number}
+                          </span>
+                          <span className="font-mono num-code type-label text-[#BDB8B5]">
+                            Back to overview
+                          </span>
+                        </div>
+
+                        <h3 className="type-heading mt-2 font-medium text-white">
+                          {activeDomain.name}
+                        </h3>
+
+                        <ul className="mt-4 space-y-2.5 type-body text-[#ECE6E3]">
+                          {activeDomain.tracks.map((track, idx) => (
+                            <li key={track} className="flex items-center gap-3">
+                              <span className="font-mono num-code type-label text-[#FF2020]">
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              <span>{track}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <p className="type-label border-t border-[#F7F3F0]/12 pt-3.5 text-[#BDB8B5]">
+                        Primary focus: {activeDomain.focus}
+                      </p>
+                    </div>
+                  }
+                />
               </div>
             </div>
           </div>

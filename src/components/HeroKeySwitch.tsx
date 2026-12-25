@@ -1006,7 +1006,9 @@ export function HeroKeySwitch({
     const startTime = lastTime;
 
     const animate = (now: number) => {
-      rafId = requestAnimationFrame(animate);
+      // Render frame 1 synchronously before rAF so the keycap appears immediately on mount
+    renderer.render(scene, camera);
+    rafId = requestAnimationFrame(animate);
       if (!stateRef.current.inView) return;
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -1044,6 +1046,8 @@ export function HeroKeySwitch({
       renderer.render(scene, camera);
     };
 
+    // Render frame 1 synchronously before rAF so the keycap appears immediately on mount
+    renderer.render(scene, camera);
     rafId = requestAnimationFrame(animate);
 
     return () => {
@@ -1075,8 +1079,13 @@ export function HeroKeySwitch({
     return (
       <img
         src="/images/keycap-poster.jpg"
-        alt="Smoked obsidian glass esc keycap over red mechanical keyboard switch"
-        className={`h-full w-full object-contain ${className}`}
+        alt="Mechanical keyboard keycap and switch"
+        className={`h-full w-full object-contain mix-blend-lighten ${className}`}
+        style={{
+          maskImage: 'radial-gradient(ellipse 68% 68% at 50% 50%, #000 52%, transparent 96%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 68% 68% at 50% 50%, #000 52%, transparent 96%)',
+        }}
       />
     );
   }

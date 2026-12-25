@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { TECH_STRIP_ITEMS } from '../data/domains';
+import { DOMAINS, TECH_STRIP_ITEMS } from '../data/domains';
 import { ActionPill } from '../components/ActionPill';
+import { HeroKeySwitch } from '../components/HeroKeySwitch';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlipCard } from '../components/ui/FlipCard';
 import { FlowButton } from '../components/ui/flow-button';
 import { usePrefersReducedMotion } from '../hooks/useMotion';
-
-const HeroKeySwitch = lazy(() => import('../components/HeroKeySwitch'));
 
 interface HeroProps {
   onSelectFeaturedDomain: () => void;
@@ -18,6 +18,17 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [isKeyOpen, setIsKeyOpen] = useState(false);
   const [inView, setInView] = useState(true);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -42,19 +53,6 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
     setPointer({ x: 0, y: 0 });
     setIsKeyOpen(false);
   };
-
-  const posterFallback = (
-    <div className="flex h-full w-full items-center justify-center">
-      <img
-        src="/images/keycap-poster.jpg"
-        alt="Red mechanical keyboard keycap and switch"
-        width={1344}
-        height={756}
-        decoding="sync"
-        className="h-full w-full object-contain opacity-95"
-      />
-    </div>
-  );
 
   return (
     <section
@@ -100,10 +98,10 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                 </p>
               </div>
 
-              {/* Mobile / Tablet 3D red mechanical key switch — stacks cleanly without overlap */}
+              {/* Mobile / Tablet 3D mechanical key switch — stacks cleanly without overlap */}
               <div className="relative mt-4 flex flex-col items-center lg:hidden">
                 <div className="h-[240px] w-full max-w-[320px] sm:h-[320px] sm:max-w-[400px]">
-                  <Suspense fallback={posterFallback}>
+                  {!isDesktop && (
                     <HeroKeySwitch
                       isOpen={isKeyOpen}
                       onToggleOpen={() => setIsKeyOpen((prev) => !prev)}
@@ -111,7 +109,7 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                       reducedMotion={reducedMotion}
                       pointer={pointer}
                     />
-                  </Suspense>
+                  )}
                 </div>
                 <span className="type-label mt-1 inline-flex items-center gap-2 rounded-full border border-[#F7F3F0]/14 bg-[#0C0B0B]/80 px-3 py-1 font-medium text-[#BDB8B5] whitespace-nowrap">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
@@ -119,18 +117,47 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                 </span>
               </div>
 
-              {/* Bottom left: White "07 Domains" tile + Explore Domains CTA */}
+              {/* Bottom left: White "07 Domains" FlipCard + Explore Domains CTA */}
               <div className="mt-8 flex flex-wrap items-stretch gap-3 sm:gap-4 lg:mt-10">
-                <a
-                  href="#domains"
-                  className="group flex min-h-[96px] min-w-[152px] flex-col justify-between rounded-[20px] bg-white p-5 text-[#050505] shadow-[0_14px_34px_rgba(24,8,6,0.42)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-w-[172px]"
-                >
-                  <span className="type-section num-code font-medium text-[#050505]">07</span>
-                  <span className="type-label mt-2 flex items-center justify-between font-semibold uppercase tracking-[0.06em] text-[#050505]/75 whitespace-nowrap">
-                    <span>Domains</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                  </span>
-                </a>
+                <FlipCard
+                  width={186}
+                  height={116}
+                  radius={20}
+                  surface="light"
+                  background="#FFFFFF"
+                  color="#050505"
+                  shadowColor="#180806"
+                  shadowOpacity={0.38}
+                  tiltMax={10}
+                  glareOpacity={0.22}
+                  ariaLabel="Flip 07 Domains summary card"
+                  front={
+                    <div className="flex h-full w-full flex-col justify-between p-5 text-[#050505]">
+                      <span className="type-section num-code font-medium text-[#050505]">07</span>
+                      <span className="type-label mt-1 flex items-center justify-between font-semibold uppercase tracking-[0.06em] text-[#050505]/75 whitespace-nowrap">
+                        <span>Domains</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  }
+                  back={
+                    <a
+                      href="#domains"
+                      className="flex h-full w-full flex-col justify-between bg-[#FF2020] p-4 text-white"
+                    >
+                      <span className="type-label font-semibold uppercase tracking-[0.08em] text-white/90">
+                        All 07 Tracks
+                      </span>
+                      <span className="type-label leading-snug text-white">
+                        {DOMAINS.map((d) => d.shortName).slice(0, 3).join(' · ')} +4
+                      </span>
+                      <span className="type-label inline-flex items-center gap-1 font-semibold uppercase tracking-[0.06em]">
+                        <span>Jump</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                    </a>
+                  }
+                />
 
                 <div className="flex flex-col justify-end">
                   <ActionPill href="#domains" variant="outline" icon="right">
@@ -140,10 +167,10 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
               </div>
             </div>
 
-            {/* Center column (desktop): Unobstructed interactive 3D red mechanical key switch */}
+            {/* Center column (desktop): Unobstructed interactive 3D mechanical key switch */}
             <div className="relative hidden min-w-0 flex-col items-center justify-center lg:col-span-4 lg:flex">
               <div className="relative h-[500px] w-full max-w-[460px] xl:h-[540px] xl:max-w-[500px]">
-                <Suspense fallback={posterFallback}>
+                {isDesktop && (
                   <HeroKeySwitch
                     isOpen={isKeyOpen}
                     onToggleOpen={() => setIsKeyOpen((prev) => !prev)}
@@ -151,7 +178,7 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
                     reducedMotion={reducedMotion}
                     pointer={pointer}
                   />
-                </Suspense>
+                )}
               </div>
               <div className="type-label mt-1 inline-flex items-center gap-2 rounded-full border border-[#F7F3F0]/14 bg-[#0C0B0B]/75 px-3.5 py-1 font-medium text-[#ECE6E3]/80 whitespace-nowrap backdrop-blur-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />
@@ -159,52 +186,108 @@ export function Hero({ onSelectFeaturedDomain }: HeroProps) {
               </div>
             </div>
 
-            {/* Right column: Floating glass Featured Domain tile */}
+            {/* Right column: Floating glass Featured Domain FlipCard */}
             <div className="flex min-w-0 flex-col justify-end lg:col-span-3 lg:items-end lg:justify-between">
               <div className="hidden lg:block lg:h-6" aria-hidden="true" />
 
-              <button
-                type="button"
-                onClick={onSelectFeaturedDomain}
-                className="glass-feature group w-full max-w-[292px] self-start rounded-[24px] p-3.5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[#F7F3F0]/36 cursor-pointer lg:self-end"
-                aria-label="Open featured domain IoT and Robotics in the domain explorer"
-              >
-                <div className="type-label flex items-center gap-2 px-1 pb-2.5 font-semibold uppercase tracking-[0.12em] text-[#ECE6E3] whitespace-nowrap">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF2020]" aria-hidden="true" />
-                  <span>Featured Domain</span>
-                </div>
+              <div className="w-full max-w-[292px] self-start lg:self-end">
+                <FlipCard
+                  width="100%"
+                  height={374}
+                  radius={24}
+                  background="rgba(26, 12, 12, 0.72)"
+                  color="#F7F3F0"
+                  shadowColor="#280606"
+                  shadowOpacity={0.52}
+                  tiltMax={10}
+                  glareOpacity={0.22}
+                  ariaLabel="Flip Featured Domain IoT and Robotics card"
+                  className="backdrop-blur-xl"
+                  front={
+                    <div className="glass-feature flex h-full w-full flex-col justify-between rounded-[24px] p-3.5 text-left">
+                      <div>
+                        <div className="type-label flex items-center justify-between gap-2 px-1 pb-2.5 font-semibold uppercase tracking-[0.12em] text-[#ECE6E3] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF2020]"
+                              aria-hidden="true"
+                            />
+                            <span>Featured Domain</span>
+                          </span>
+                          <span className="font-mono num-code text-[#BDB8B5]">Flip</span>
+                        </div>
 
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#0C0B0B]">
-                  <img
-                    src="/images/featured-circuit.jpg"
-                    alt="Close-up of a matte-black circuit board illuminated by scarlet light"
-                    width={1000}
-                    height={750}
-                    decoding="sync"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  <div
-                    className="scrim-card-bottom pointer-events-none absolute inset-0"
-                    aria-hidden="true"
-                  />
-                </div>
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-[#0C0B0B]">
+                          <img
+                            src="/images/featured-circuit.jpg"
+                            alt="Close-up of a matte-black circuit board illuminated by scarlet light"
+                            width={1000}
+                            height={750}
+                            decoding="sync"
+                            className="h-full w-full object-cover"
+                          />
+                          <div
+                            className="scrim-card-bottom pointer-events-none absolute inset-0"
+                            aria-hidden="true"
+                          />
+                        </div>
 
-                <div className="mt-3.5 px-1">
-                  <div className="type-heading font-medium text-white">IoT &amp; Robotics</div>
-                  <p className="type-label mt-1 text-[#BDB8B5]">
-                    Sensors, microcontrollers and automation
-                  </p>
-                </div>
+                        <div className="mt-3.5 px-1">
+                          <div className="type-heading font-medium text-white">
+                            IoT &amp; Robotics
+                          </div>
+                          <p className="type-label mt-1 text-[#BDB8B5]">
+                            Sensors, microcontrollers and automation
+                          </p>
+                        </div>
+                      </div>
 
-                <FlowButton
-                  as="span"
-                  useParentGroup
-                  variant="scarlet"
-                  icon="right"
-                  text="Open Domain"
-                  className="mt-3.5 w-full"
+                      <FlowButton
+                        onClick={onSelectFeaturedDomain}
+                        variant="scarlet"
+                        icon="right"
+                        text="Open Domain"
+                        className="mt-3 w-full"
+                      />
+                    </div>
+                  }
+                  back={
+                    <div className="flex h-full w-full flex-col justify-between rounded-[24px] bg-[#141212] p-5 text-left">
+                      <div>
+                        <div className="type-label flex items-center justify-between uppercase tracking-[0.12em] text-[#FF2020]">
+                          <span className="font-mono num-code">Domain 02</span>
+                          <span className="text-[#BDB8B5]">Front</span>
+                        </div>
+                        <h3 className="type-heading mt-3 font-medium text-white">
+                          IoT &amp; Robotics
+                        </h3>
+                        <p className="type-body mt-2 text-[#BDB8B5]">
+                          Bridge software and physical hardware by wiring sensors, programming
+                          microcontrollers, and building autonomous systems.
+                        </p>
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {['Arduino', 'ESP32', 'Raspberry Pi', 'MQTT', 'PCB'].map((tech) => (
+                            <span
+                              key={tech}
+                              className="type-label rounded-full border border-[#F7F3F0]/14 bg-[#050505] px-2.5 py-0.5 text-[#ECE6E3]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <FlowButton
+                        onClick={onSelectFeaturedDomain}
+                        variant="white"
+                        icon="right"
+                        text="Explore Track"
+                        className="w-full"
+                      />
+                    </div>
+                  }
                 />
-              </button>
+              </div>
 
               <div className="type-label hidden items-center gap-2 uppercase tracking-[0.12em] text-[#ECE6E3]/70 whitespace-nowrap lg:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF2020]" aria-hidden="true" />

@@ -2,21 +2,28 @@ import { useMemo, useState } from 'react';
 import { DOMAIN_BY_ID } from '../data/domains';
 import { getAcademicYears, TEAM_MEMBERS, type TeamGroup, type TeamMember } from '../data/team';
 import { SectionLabel } from '../components/SectionLabel';
+import { FlipCard } from '../components/ui/FlipCard';
 import { FlowButton } from '../components/ui/flow-button';
 import { useRevealRef } from '../hooks/useMotion';
 
-const GROUP_META: Record<TeamGroup, { label: string; description: string }> = {
+const GROUP_META: Record<TeamGroup, { label: string; description: string; detail: string }> = {
   'faculty-advisor': {
     label: 'Faculty Advisors',
     description: 'Academic guidance and club stewardship at RCCIIT.',
+    detail:
+      'Mentors supporting curriculum alignment, lab access, official events, and student initiatives.',
   },
   'student-leadership': {
     label: 'Student Leadership',
     description: 'Core coordination across events, operations, and community.',
+    detail:
+      'Student leads keeping all seven domains synchronized across workshops, projects, and outreach.',
   },
   domain: {
     label: 'Domain Leads & Members',
     description: 'Students mentoring and building within the seven domains.',
+    detail:
+      'Peer mentors across DSA & CP, IoT & Robotics, Cybersecurity, Cloud & DevOps, AI/ML, App Dev, and Web Dev.',
   },
 };
 
@@ -59,7 +66,6 @@ export function Team() {
                 <span className="italic text-[#FF2020]">THE CLUB</span>
               </h2>
 
-              {/* Academic-year selector renders ONLY when multiple years exist */}
               {years.length > 1 && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Select academic year">
                   {years.map((year) => {
@@ -88,18 +94,52 @@ export function Team() {
           {TEAM_MEMBERS.length === 0 ? (
             <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 lg:mt-14">
               {GROUP_ORDER.map((group) => (
-                <div
+                <FlipCard
                   key={group}
-                  className="min-w-0 rounded-[24px] border border-[#F7F3F0]/10 bg-[#141212] p-6 sm:p-7"
-                >
-                  <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
-                    {GROUP_META[group].label}
-                  </span>
-                  <p className="type-body mt-3 text-[#BDB8B5]">{GROUP_META[group].description}</p>
-                  <p className="font-mono num-code type-label mt-5 border-t border-[#F7F3F0]/10 pt-4 text-[#9A9390]">
-                    Status · Roster pending approval
-                  </p>
-                </div>
+                  width="100%"
+                  height={212}
+                  radius={24}
+                  background="#141212"
+                  color="#F7F3F0"
+                  shadowColor="#280606"
+                  shadowOpacity={0.38}
+                  tiltMax={8}
+                  glareOpacity={0.16}
+                  ariaLabel={`Flip ${GROUP_META[group].label} info card`}
+                  front={
+                    <div className="flex h-full w-full flex-col justify-between p-6 sm:p-7">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                            {GROUP_META[group].label}
+                          </span>
+                          <span className="font-mono num-code type-label text-[#9A9390]">
+                            Flip
+                          </span>
+                        </div>
+                        <p className="type-body mt-3 text-[#BDB8B5]">
+                          {GROUP_META[group].description}
+                        </p>
+                      </div>
+                      <p className="font-mono num-code type-label border-t border-[#F7F3F0]/10 pt-3.5 text-[#9A9390]">
+                        Status · Roster pending approval
+                      </p>
+                    </div>
+                  }
+                  back={
+                    <div className="flex h-full w-full flex-col justify-between bg-[#1B0D0D] p-6 sm:p-7">
+                      <div>
+                        <span className="type-label font-semibold uppercase tracking-[0.12em] text-[#FF2020]">
+                          Role Scope
+                        </span>
+                        <p className="type-body mt-3 text-[#ECE6E3]">{GROUP_META[group].detail}</p>
+                      </div>
+                      <span className="type-label text-[#BDB8B5]">
+                        Verified names &amp; public profiles only.
+                      </span>
+                    </div>
+                  }
+                />
               ))}
             </div>
           ) : (
